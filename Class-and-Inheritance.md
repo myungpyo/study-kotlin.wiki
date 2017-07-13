@@ -12,13 +12,13 @@ class Invoice {
 class Empty
 ```
 ### 생성자
-Kotlin 에서 클래스는 **주 생성자**와 하나 이상의 **보조 생성자**를 갖는다. 주 생성자는 클래스 헤더의 일부이며 클래스 명과 옵셔널한 타입 파라미터 들 다음에 위치한다.
+Kotlin 에서 클래스는 **주 생성자**와 하나 이상의 **보조 생성자**를 갖는다. 주 생성자는 클래스 헤더의 일부이며 타입 파라미터들이(Optional) 있다면 그 다음에 위치한다.
 ```kotlin
 class Person constructor(firstName: String) {
 }
 ```
 
-만약 주생성자가 어노테이션이나 가시성 지시자(visibility modifier) 를 갖고 있지 않으면 `constructor` 키워드는 생략할 수 있다.
+만약 주생성자가 어노테이션이나 접근 제어 지시자(visibility modifier) 를 갖고 있지 않으면 `constructor` 키워드는 생략할 수 있다.
 ```kotlin
 class Person(firstName: String) {
 }
@@ -32,4 +32,179 @@ class Customer(name: String) {
     }
 }
 ```
+주 생성자의 파라미터들은 초기화 블록에서 사용될 수 있으며, 클래스 바디에 정의된 프로퍼티 초기화에도 사용될 수 있다.
+```kotlin
+class Customer(name: String) {
+    val customerKey = name.toUpperCase()
+}
+```
+사실, Kotlin 은 주 생성자에서 속성을 정의하고 초기화할 수 있는 간결한 방법을 제공한다.
+```kotlin
+class Person(val firstName: String, val lastName: String, var age: Int) {
+    // ...
+}
+```
+일반적인 속성들과 같이, 주 생성자에 정의된 속성들도 변경 가능하거나(var) 혹은 변경 불가능한(val) 타입으로 정의될 수 있다.
 
+만약 주 생성자가 어노테이션이나 접근 제어 지시자를 갖는다면, `constructor` 키워드가 필요하며, 앞서 언급한 Modifier 들은 이 키워드 앞에 위치해야 한다.
+```kotlin
+class Customer public @Inject constructor(name: String) { ... }
+```
+(자세한 사항은 visibility modifiers 확인)
+
+### 부 생성자들
+클래스는 또한 부 생성자들을 정의할 수 있으며 `constructor` 키워드로 미리 정의되어 있다.
+```kotlin
+class Person {
+    constructor(parent: Person) {
+        parent.children.add(this)
+    }
+}
+```
+만약 클래스가 주 생성자를 갖고 있으면, 각각의 부 생성자는 직접적으로든 다른 부 생성자를 통해 간접적으로든 주 생성자를 델리게이션(호출)해야 한다.
+동일 클래스의 다른 생성자에 대한 델리게이션은 `this` 키워드를 사용한다.
+```kotlin
+class Person(val name: String) {
+    constructor(name: String, parent: Person) : this(name) {
+        parent.children.add(this)
+    }
+}
+```
+만약 추상클래스가 아닌 클래스가 어떠한 생성자도 정의하지 않으면(주/부 생성자), 그 클래스는 아규먼트가 없이 생성된 주 생성자를 가질 것이며 클래스 가시성은 public 이다. 만약 여러분의 클래스가 public 생서자를 갖는것을 원하지 않을 경우, 여러분은 그에 맞는 visibility 키워드와 함께 비어있는 생성자를 정의해야 한다.
+```kotlin
+class DontCreateMe private constructor () {
+}
+```
+Note: JVM 에서 주 생성자의 모든 파라미터가 기본값을 가지고 있으면, 컴파일러는 기본값을 사용하는 파라미터가 없는 생성자를 만들 것이다. 이것은 Kotlin을 Jackson 이나 JPA 같이 파라미터 없는 생성자를 통해 클래스를 생성하는 라이브러리들과 함께 사용하기에 쉽게 만들어 준다.
+```kotlin
+class Customer(val customerName: String = "")
+```
+
+### 클래스 인스턴스 생성
+클래스의 인스턴스를 생성하기 위해서 우리는 일반적인 함수를 호출 하듯이 생성자를 호출하면 된다.
+```kotlin
+val invoice = Invoice()
+
+val customer = Customer("Joe Smith")
+```
+Kotlin 은 `new` 키워드가 없다는 것을 기억하자.
+중첩되거나 내부 혹인 익명 클래스의 생성은 Nested class section 에 설명되어 있다.
+
+### 클래스 멤버
+클래스들은 다음을 포함할 수 있다.
+- 생성자들과 초기화 블록
+- 함수들
+- 속성들
+- 중첩 그리고 내부 클래스
+- 오브젝트 선언(Object Declarations)
+
+### 상속
+Kotlin 의 모든 클래스들은 공통적으로 부모클래스 Any 를 갖으며, Any 는 부모 타입이 지정되어 있지 않은 모든 클래스의 기본 부모 클래스이다.
+```kotlin
+class Example // Implicitly inherits from Any
+```
+
+`Any` 는 `java.lang.Object` 가 아니며 특히, `equals()`, `hashCode()`, `toString()` 이외에 어떠한 멤버도 갖지 않는다. (더 자세한 정보를 위해서는 Java interoperability 를 참고)
+
+명시적으로 부모 타입을 정의하기 위해서는 클래스 헤더에 :(colon) 을 붙이고 부모 타입을 쓰면 된다.
+```kotlin
+open class Base(p: Int)
+
+class Derived(p: Int) : Base(p)
+```
+만약 클래스가 주 생성자를 가지고 있으면, 부모 타입은 주 생성자의 파라미터를 통해 바로 그 부분에서 초기화 되어야 한다.
+
+만약 클래스가 주 생성자를 가지고 있지 않으면, 각각의 부 생성자들은 `super` 키워드를 이용하여 부모 타입을 초기화 하거나, 그런 동작을 수행하는 다른 생성자를 델리게이트 해야 한다. 이 경우 부 생성자들은 부모 타입의 다른 생성자를 호출 할 수 있음을 알아두자.
+```kotlin
+class MyView : View {
+    constructor(ctx: Context) : super(ctx)
+
+    constructor(ctx: Context, attrs: AttributeSet) : super(ctx, attrs)
+}
+```
+클래스에 `open` 어노테이션은 Java 의 `final` 과 반대되는 개념이다. 그것은 다른 클래스들이 그 클래스를 상속할 수 있도록 해준다. 기본적으로, Kotlin 에서 모든 클래스는 final 이며, 이는 Effective Java 의 17번 항목 **Design and document for inheritance or else prohibit it** 에도 부합한다.
+
+### Overriding methods
+전에 언급한 것처럼, 우리는 Kotlin 에 존재하는 것들을 가능한 명시적으로 하려고 했고, 그래서 Java와 다르게 Kotlin 은 오버라이드 가능한 멤버에 대해서는 명시적인 어노테이션을 필요로 한다(`open`이라 정의함). 오바라이드를 위해서는:
+```kotlin
+open class Base {
+    open fun v() {}
+    fun nv() {}
+}
+class Derived() : Base() {
+    override fun v() {}
+}
+```
+`Derived.v()` 에는 `override` 어노테이션이 요구되어 진다. 만약 해당 어노테이션을 누락하면 컴파일러가 불평할 것이다. 만약 `Base.nv()` 함수와 같이 함수에 `open` 어노테이션이 없으면, 하위클래스에서 동일한 시그니처(메서드 형식)로 메서드를 선언하는 것은 `override` 키워드의 사용과 관계 없이 규칙에 어긋난다. final 클래스(open 어노테이션이 없는 클래스) 에서 open 멤버는 금지된다.
+
+`override` 로 마킹된 멤버는 그 자체로 `open`이다. 그러므로 서브클래스에서 오버라이드 할 수 있다. 만약 함수를 오버라이드 하였는데 하위 클래스에서는 이 함수를 오버라이드 하지 않길 원한다면 `final` 키워드를 사용하라.
+```kotlin
+open class AnotherDerived() : Base() {
+    final override fun v() {}
+}
+```
+
+### 속성 오버라이드
+속성의 오버라이드는 메서드 오버라이드와 유사하게 이루어진다. 부모 클래스에 정의 된 속성이 하위 클래스에서 재정의 될 때는 반드시 `override` 키워드가 앞에 붙어야 하며, 호환되는 타입이어야 한다. 각각의 정의된 속성은 초기화문과 함꼐 정의 된 속성으로 오버라이드 하거나, getter 메서드와 함께 정의 된 속성으로 오버라이드 할 수 있다.
+```kotlin
+open class Foo {
+    open val x: Int get { ... }
+}
+
+class Bar1 : Foo() {
+    override val x: Int = ...
+}
+```
+또한 부모클래스에 `val` 속성을 `var` 속성으로 오버라이드 할 수 있으나 그 역은 안된다. 이것이 허용되는 이유는 `val` 속성은 본질적으로 getter 메서드를 선언하며, 그것을 `var` 로 오버라이드하는 것은 추가적으로 setter 메서드를 자식 클래스에 정의하게 되기 때문이다.
+
+여러분은 `override` 키워드를 주 생성자의 속성 정의의 일부로 사용할 수 있음을 기억하자.
+```kotlin
+interface Foo {
+    val count: Int
+}
+
+class Bar1(override val count: Int) : Foo
+
+class Bar2 : Foo {
+    override var count: Int = 0
+}
+```
+
+### 오버라이드 규칙
+Kotlin 에서 구현부 상속은 다음과 같은 규칙에 의해 제어된다: 만약 클래스가 바로 상위 클래스들(인터페이스 포함)로부터 동일 멤버에 대해서 다중 상속을 하였다면, 이 멤버는 반드시 오버라이드 해야하며, 그 자체 구현을 제공해야 한다.(아마도, 상속된 것들 중 하나를 사용하여). 상속된 구현부의 부모 타입을 나타내기 위해, 우리는 `super` 키워드을 <> angle brackets 과 함께 사용한다. (super<Base>) 
+```kotlin
+open class A {
+    open fun f() { print("A") }
+    fun a() { print("a") }
+}
+
+interface B {
+    fun f() { print("B") } // interface members are 'open' by default
+    fun b() { print("b") }
+}
+
+class C() : A(), B {
+    // The compiler requires f() to be overridden:
+    override fun f() {
+        super<A>.f() // call to A.f()
+        super<B>.f() // call to B.f()
+    }
+}
+```
+A 와 B 양쪽에서 상속받는 것은 괜찮으며 a(), b() 메서드는 아무 문제가 없다. 왜냐하면 C 는 이 함수들에 대해서 오로지 하나의 구현체만 상속했기 때문이다. 그러나 f() 는 C 입장에서 두개의 구현이 존재하므로 우리는 f() 를 오버라이드하고 우리 자체 구현을 제공하여 모호함을 해결해야 한다.
+
+### 추상 클래스
+클래스와 그 안의 몇몇 멤버는 `abstract` 로 정의될 수 있다. 추상 멤버는 클래스 내에 구현부를 가지고 있지 않다. 추상 클래스나 추상 함수에 대해서 abstract 라고 명시 하지 않아도 됨을 기억하자. 추상 타입은 그 자체로 open 이다.
+
+우리는 비-추상 클래스 open 멤버를 추상 타입으로 오버라이드 할 수 있다.
+```kotlin
+open class Base {
+    open fun f() {}
+}
+
+abstract class Derived : Base() {
+    override abstract fun f()
+}
+```
+
+### Companion Object
