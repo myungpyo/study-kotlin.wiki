@@ -1,4 +1,5 @@
 ## Control Flow
+[관련 작성 예제 보기](https://github.com/myungpyo/study-kotlin/blob/master/src/com/smp/kotlin/jvm/ControlFlow.kt)
 
 ### If 문
 Kotlin 에서 if 는 표현식이다. 다시말해, 그것은 값을 반환한다. 그러므로 Kotlin 에는 삼항연산자(condition ? then : else) 가 없다. 왜냐하면 if 자체가 기본적으로 해당 역할을 수행하기 때문이다.
