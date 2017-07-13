@@ -1,4 +1,5 @@
 ## 기본 타입
+[관련 작성 예제 보기](https://github.com/myungpyo/study-kotlin/blob/master/src/com/smp/kotlin/jvm/BasicTypes.kt)
 
 ### Numbers
 Kotlin 에서 수는 Java 와 유사하지만 다른 점들이 있다. 예를 들어, 작은 타입에서 큰 타입으로의 자동 변환등이 일어나지 않으며, 상수도 특정 경우에 조금씩 그 동작이 다르다. 또한, Kotlin 에서 Character 는 수 타입이 아니다.
