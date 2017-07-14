@@ -47,4 +47,115 @@ fun printFoo(c: C) {
 
 printFoo(D())
 ```
-위 예제는 
+위 예제는 결과로 "c" 를 출력 할 것이다. 왜냐하면 호출된 확장 함수는 파라미터 c에 정의 된 타입인 클래스 C 에만 의존적이기 때문이다.
+
+만약 어떤 클래스가 멤버 함수를 가지고 있고, 어떤 확장 함수가 리시버 타입이 같고 시그니처도 같을 경우 멤버 함수가 항상 우선한다.
+```kotlin
+class C {
+    fun foo() { println("member") }
+}
+
+fun C.foo() { println("extension") }
+```
+만약 우리가 C 클래스의 객에인 어떠한 c 에라도 `c.foo()` 와 같이 호출하면 그것은 "extension" 이 아니라 "member" 를 출력할 것이다.
+
+하지만, 익스텐션 함수가 멤버 함수를 오버로드 한다면 (다른 시그니처-파라미터가 다른) 이것은 확장 함수로써 정상 동작 한다.
+```kotlin
+class C {
+    fun foo() { println("member") }
+}
+
+fun C.foo(i: Int) { println("extension") }
+```
+`C().foo(1)` 은 "extension" 을 출력한다.
+
+### Nullable Reciever
+익스텐션은 Nullable 리시버 타입에도 정의할 수 있다. 그러한 익스텐션은 오브젝트 변수가 Null 일지라도 호출될 수 있으며, 익스텐션 함수 바디에서 `this == null` 과 같이 값이 null 인지 확인 할 수 있다. 이것은 Kotlin 에서 null 체크 없이 toString() 을 호출할 수 있도록 하는 것이다. 체크는 확장 함수 안에서 이루어진다.
+```kotlin
+fun Any?.toString(): String {
+    if (this == null) return "null"
+    // after the null check, 'this' is autocast to a non-null type, so the toString() below
+    // resolves to the member function of the Any class
+    return toString()
+}
+```
+
+### 익스텐션 속성
+함수와 유사하게 Kotlin 은 익스텐션 속성을 지원한다.
+```kotlin
+val <T> List<T>.lastIndex: Int
+    get() = size - 1
+```
+익스텐션은 실제적으로 클래스에 멤버를 추가하는 것이 아니기 때문에, 익스텐션 속성이 Backing field 를 가질 효율적인 방법이 없다. 이것이 바로 익스텐션 속성에 이니셜라이저가 허용되지 않는 이유이다. 익스텐션 속성의 동작은 오로지 명시적으로 Getter / Setter 를 정의함으로써 가능하다.
+
+예 :
+```kotlin
+val Foo.bar = 1 // error: initializers are not allowed for extension properties
+```
+
+### Companion Object Extensions
+만약 어떤 클래스가 companion object 정의를 가지면, 여러분은 그 companion object 에도 익스텐션 함수와 익스텐션 속성을 정의할 수 있다.
+```kotlin
+class MyClass {
+    companion object { }  // will be called "Companion"
+}
+
+fun MyClass.Companion.foo() {
+    // ...
+}
+```
+companion 오브젝트의 일반적인 멤버와 같이, 확장된 멤버의 경우에도 클래스명으로 접근하여 호출할 수 있다.
+```kotlin
+MyClass.foo()
+```
+
+### 익스텐션의 범위(Scope)
+대부분의 경우 우리는 익스텐션을 최상위 레벨로 정의한다. (패키지 바로 아래)
+```kotlin
+package foo.bar
+ 
+fun Baz.goo() { ... } 
+```
+그러한 익스텐션을 익스텐션이 정의된 패키지 밖에서 사용하기 위해서는 호출하는 부분에서 해당 패키지의 임포트가 필요하다.
+```kotlin
+package com.example.usage
+
+import foo.bar.goo // importing all extensions by name "goo"
+                   // or
+import foo.bar.*   // importing everything from "foo.bar"
+
+fun usage(baz: Baz) {
+    baz.goo()
+}
+```
+(자세한 정보를 위해서는 Imports 확인)
+
+### 익스텐션을 멤버로 정의하기
+클래스 안에서 여러분은 다른 클래스의 익스텐션을 정의할 수 있다. 그러한 익스텐션 안에서는 암시적인 다중 리시버가 존재한다.(다중 리시버의 어느 오브젝트 멤버라도 qulaifier 지정 없이 사용 가능하다) 익스텐션이 정의된 클래스의 인스턴스는 **dispatch receiver** 라고 불리고, 익스텐션 메서드의 리시버 타입의 인스턴스는 **extension receiver** 라고 불린다.
+```kotlin
+class D {
+    fun bar() { ... }
+}
+
+class C {
+    fun baz() { ... }
+
+    fun D.foo() {
+        bar()   // calls D.bar
+        baz()   // calls C.baz
+    }
+
+    fun caller(d: D) {
+        d.foo()   // call the extension function
+    }
+}
+```
+**dispatch receiver** 와 **extension receiver** 사이에 이름 충돌이 발생 할 경우, **extension receiver** 가 우선권을 갖는다. **dispatch receiver*의 멤버를 지칭하기 위해서 여러분은 qualified this 문법을 사용할 수 있다.
+```kotlin
+class C {
+    fun D.foo() {
+        toString()         // calls D.toString()
+        this@C.toString()  // calls C.toString()
+    }
+```
+
