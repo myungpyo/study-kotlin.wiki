@@ -14,3 +14,5 @@ Summarize Kotlin official guide
  ([Official](https://kotlinlang.org/docs/reference/classes.html))
   - [속성과 필드](https://github.com/myungpyo/study-kotlin/wiki/Properties-and-Fields-(ko))
  ([Official](https://kotlinlang.org/docs/reference/properties.html))
+  - [인터페이스](https://github.com/myungpyo/study-kotlin/wiki/Interfaces-(ko))
+ ([Official](https://kotlinlang.org/docs/reference/interfaces.html))
