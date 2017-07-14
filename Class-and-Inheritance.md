@@ -1,4 +1,5 @@
 ## 클래스와 상속
+[관련 작성 예제 보기](https://github.com/myungpyo/study-kotlin/blob/master/src/com/smp/kotlin/jvm/ClassesAndInheritance.kt)
 
 ### 클래스
 Kotlin 에서 클래스는 `class` 키워드로 정의한다.
