@@ -1,12 +1,14 @@
 Summarize Kotlin official guide
 
-- [기본 타입](https://github.com/myungpyo/study-kotlin/wiki/Basic-types-(ko))
+- 기초
+  - [기본 타입](https://github.com/myungpyo/study-kotlin/wiki/Basic-types-(ko))
  ([Official](https://kotlinlang.org/docs/reference/basic-types.html))
-- [패키지](https://github.com/myungpyo/study-kotlin/wiki/Packages-(ko))
+  - [패키지](https://github.com/myungpyo/study-kotlin/wiki/Packages-(ko))
  ([Official](https://kotlinlang.org/docs/reference/packages.html))
-- [컨트롤 플로우](https://github.com/myungpyo/study-kotlin/wiki/Control-Flow-(ko))
+  - [컨트롤 플로우](https://github.com/myungpyo/study-kotlin/wiki/Control-Flow-(ko))
  ([Official](https://kotlinlang.org/docs/reference/control-flow.html))
-- [반환과 점프](https://github.com/myungpyo/study-kotlin/wiki/Returns-and-Jumps-(ko))
+  - [반환과 점프](https://github.com/myungpyo/study-kotlin/wiki/Returns-and-Jumps-(ko))
  ([Official](https://kotlinlang.org/docs/reference/returns.html))
-- [클래스와 상속](https://github.com/myungpyo/study-kotlin/wiki/Class-and-Inheritance-(ko))
+- 클래스와 오브젝트
+  - [클래스와 상속](https://github.com/myungpyo/study-kotlin/wiki/Class-and-Inheritance-(ko))
  ([Official](https://kotlinlang.org/docs/reference/classes.html))
