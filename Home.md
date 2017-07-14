@@ -12,3 +12,5 @@ Summarize Kotlin official guide
 - 클래스와 오브젝트
   - [클래스와 상속](https://github.com/myungpyo/study-kotlin/wiki/Class-and-Inheritance-(ko))
  ([Official](https://kotlinlang.org/docs/reference/classes.html))
+  - [속성과 필드](https://github.com/myungpyo/study-kotlin/wiki/Properties-and-Fields-(ko))
+ ([Official](https://kotlinlang.org/docs/reference/properties.html))
