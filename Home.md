@@ -16,3 +16,7 @@ Summarize Kotlin official guide
  ([Official](https://kotlinlang.org/docs/reference/properties.html))
   - [인터페이스](https://github.com/myungpyo/study-kotlin/wiki/Interfaces-(ko))
  ([Official](https://kotlinlang.org/docs/reference/interfaces.html))
+  - [접근제한자](https://github.com/myungpyo/study-kotlin/wiki/Visibility-Modifiers-(ko))
+ ([Official](https://kotlinlang.org/docs/reference/visibility-modifiers.html))
+  - [익스텐션]()
+ ([Official](https://kotlinlang.org/docs/reference/extensions.html))
