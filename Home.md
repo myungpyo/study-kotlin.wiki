@@ -22,7 +22,7 @@ Summarize Kotlin official guide
  ([Official](https://kotlinlang.org/docs/reference/extensions.html))
   - [데이터 클래스](https://github.com/myungpyo/study-kotlin/wiki/Data-class-(ko))
  ([Official](https://kotlinlang.org/docs/reference/data-classes.html))
-  - [실드 클래스]()
+  - [Sealed 클래스](https://github.com/myungpyo/study-kotlin/wiki/Sealed-Classes-(ko))
  ([Official](https://kotlinlang.org/docs/reference/sealed-classes.html))
   - [제네릭]()
  ([Official](https://kotlinlang.org/docs/reference/generics.html))
