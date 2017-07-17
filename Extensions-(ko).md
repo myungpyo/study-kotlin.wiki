@@ -1,5 +1,5 @@
 ## 익스텐션
-[관련 작성 예제 보기]()
+[관련 작성 예제 보기](https://github.com/myungpyo/study-kotlin/blob/master/src/com/smp/kotlin/jvm/Extensions.kt)
 
 Kotlin 은 C# 이나 Gosu 와 유사하게 클래스를 상속하거나 데코레이터 같은 디자인 패턴의 사용 없이 클래스를 확장할 수 있는 기능을 제공한다. 이것은 익스텐션이라 불리는 특별한 정의를 통해 이루어진다. Kotlin 은 익스텐션 함수와 익스텐션 속성을 지원한다.
 
@@ -159,3 +159,54 @@ class C {
     }
 ```
 
+멤버로 정의 된 익스텐션은 `open`으로 정의 될 수 있으며, 그에 따라 서브 클래스에서 오버라이드 할 수 있다. 이것은 이러한 함수의 dispatch는(멤버 익스텐션 오버라이드) Dispatch receiver type 에 대해서는 가상이고 (동적 매핑), Extension receiver type 에 대해서는 정적이라는 것을 의미한다.
+```kotlin
+open class D {
+}
+
+class D1 : D() {
+}
+
+open class C {
+    open fun D.foo() {
+        println("D.foo in C")
+    }
+
+    open fun D1.foo() {
+        println("D1.foo in C")
+    }
+
+    fun caller(d: D) {
+        d.foo()   // call the extension function
+    }
+}
+
+class C1 : C() {
+    override fun D.foo() {
+        println("D.foo in C1")
+    }
+
+    override fun D1.foo() {
+        println("D1.foo in C1")
+    }
+}
+
+C().caller(D())   // prints "D.foo in C"
+C1().caller(D())  // prints "D.foo in C1" - dispatch receiver is resolved virtually
+C().caller(D1())  // prints "D.foo in C" - extension receiver is resolved statically
+```
+
+### Motivation
+Java 에서 우리는 `FileUtils`, `StringUtils` 와 같은 "*Utils" 같은 형식의 이름을 갖는 클래스들에 익숙하다. `java.util.Collections` 도 이것과 유사한 케이스라고 볼 수 있다. 그리고 이러한 유틸리티성 클래스들을 사용할 떄 불편한 점은 아래와 같이 코딩하게 된다는 것이다.
+```java
+Collections.swap(list, Collections.binarySearch(list, Collections.max(otherList)), Collections.max(list))
+```
+이러한 클래스 이름들은 항상 함께 사용된다. 우리는 static imports 를 사용해 아래와 같이 코딩할 수 있다.
+```java
+swap(list, binarySearch(list, max(otherList)), max(list))
+```
+이건 조금 낫긴 하지만 우린 IDE 의 강력한 코드 완성 기능의 혜택을 거의 받을 수 없다. 만약 우리가 아래와 같이 코딩할 수 있다면 훨씬 나을 것이다.
+```java
+list.swap(list.binarySearch(otherList.max()), list.max())
+```
+하지만 이렇게 하기 위해서 `List` 클래스를 상속하여 모든 가능한 메서드들을 구현하고 싶진 않을 것이다. 이부분이 바로 익스텐션이 빛을 발하는 부분이다.
