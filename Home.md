@@ -20,7 +20,7 @@ Summarize Kotlin official guide
  ([Official](https://kotlinlang.org/docs/reference/visibility-modifiers.html))
   - [익스텐션](https://github.com/myungpyo/study-kotlin/wiki/Extensions-(ko))
  ([Official](https://kotlinlang.org/docs/reference/extensions.html))
-  - [데이터 클래스]()
+  - [데이터 클래스](https://github.com/myungpyo/study-kotlin/wiki/Data-class-(ko))
  ([Official](https://kotlinlang.org/docs/reference/data-classes.html))
   - [실드 클래스]()
  ([Official](https://kotlinlang.org/docs/reference/sealed-classes.html))
