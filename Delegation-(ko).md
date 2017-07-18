@@ -1,4 +1,5 @@
 ### 위임
+[관련 작성 예제 보기](https://github.com/myungpyo/study-kotlin/blob/master/src/com/smp/kotlin/jvm/Delegation.kt)
 
 ### 클래스 위임
 위임 패턴은 상속의 좋은 대안으로 증명되어 왔고, Kotlin 은 불필요한 코드 없이 네이티브에서 지원한다. 
