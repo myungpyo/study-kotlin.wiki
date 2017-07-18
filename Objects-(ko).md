@@ -37,3 +37,74 @@ fun foo() {
     print(adHoc.x + adHoc.y)
 }
 ```
+익명 오브젝트는 로컬 스코프, 그리고 private 정의에서만 사용될 수 있음을 알아두자. 만약 여러분이 public 함수의 반환 타입으로 익명 오브젝트를 사용하거나 public 속성의 타입으로 사용하면, 그 함수의 반환타입이나 속성의 실제 타입은 익명 오브젝트의 슈퍼타입으로 정의되거나, 여러분이 어떠한 슈퍼타입도 정의하지 않았다면 `Any`가 될 것이다. 익명 오브젝트에 추가된 멤버들은 접근이 불가할 것이다.
+```kotlin
+class C {
+    // Private function, so the return type is the anonymous object type
+    private fun foo() = object {
+        val x: String = "x"
+    }
+
+    // Public function, so the return type is Any
+    fun publicFoo() = object {
+        val x: String = "x"
+    }
+
+    fun bar() {
+        val x1 = foo().x        // Works
+        val x2 = publicFoo().x  // ERROR: Unresolved reference 'x'
+    }
+}
+```
+Java의 익명 내부 클래스와 같이, object expression 의 코드는 함수 블록 외부의 변수에 접근 가능하다. (Java와 다른점은 외부의 변수가 final 변수로 제한되지 않는다는 점이다.)
+```kotlin
+fun countClicks(window: JComponent) {
+    var clickCount = 0
+    var enterCount = 0
+
+    window.addMouseListener(object : MouseAdapter() {
+        override fun mouseClicked(e: MouseEvent) {
+            clickCount++
+        }
+
+        override fun mouseEntered(e: MouseEvent) {
+            enterCount++
+        }
+    })
+    // ...
+}
+```
+
+### Object 선언
+**Singleton** 은 아주 유용한 패턴이다. 그리고 Kotlin (Scala 이후로)은 Singleton 을 정의하는 것을 쉽게 만들었다.
+```kotlin
+object DataProviderManager {
+    fun registerDataProvider(provider: DataProvider) {
+        // ...
+    }
+
+    val allDataProviders: Collection<DataProvider>
+        get() = // ...
+}
+```
+이것은 오브젝트 선언이라 불린며 `object` 키워드를 붙인 이름을 가지고 있다. 변수 선언과 마찬가지로, 오브젝트 선언은 표현식이 아니며, 할당 연산은 우측에 올 수 없다. 
+
+이런 오브젝트에 접근하기 위해서는 이름 자체를 사용하면 된다.
+```kotlin
+DataProviderManager.registerDataProvider(...)
+```
+이러한 오브젝트는 슈퍼타입을 가질 수 있다.
+```kotlin
+object DefaultListener : MouseAdapter() {
+    override fun mouseClicked(e: MouseEvent) {
+        // ...
+    }
+
+    override fun mouseEntered(e: MouseEvent) {
+        // ...
+    }
+}
+```
+오브젝트 선언은 로컬이 될 수 없다.(함수 블록에서 바로 중첩되어 선언되는), 하지만 다른 오브젝트선언이나 내부클래스가 아닌곳에는 중첩될 수 있다.
+
+### Companion Object
