@@ -34,5 +34,5 @@ Summarize Kotlin official guide
  ([Official](https://kotlinlang.org/docs/reference/object-declarations.html))
   - [위임(delegation)](https://github.com/myungpyo/study-kotlin/wiki/Delegation-(ko))
  ([Official](https://kotlinlang.org/docs/reference/delegation.html))
-  - [위임된 속성(delegated properties)]()
+  - [위임 속성(delegated properties)](https://github.com/myungpyo/study-kotlin/wiki/Delegated-Properties-(ko))
  ([Official](https://kotlinlang.org/docs/reference/delegated-properties.html))
