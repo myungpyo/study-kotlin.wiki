@@ -1,4 +1,4 @@
-** 중첩 클래스
+## 중첩 클래스
 [관련 작성 예제 보기](https://github.com/myungpyo/study-kotlin/blob/master/src/com/smp/kotlin/jvm/NestedClasses.kt)
 
 클래스는 다른 클래스에 중첩될 수 있다.
@@ -13,7 +13,7 @@ class Outer {
 val demo = Outer.Nested().foo() // == 2
 ```
 
-*** 내부 클래스
+### 내부 클래스
 내부 클래스는 외부 클래스의 멤버에 접근하기 위해서 `inner` 로 표기될 수 있다. 내부 클래스는 외부 클래스 오브젝트에 대한 레퍼런스를 갖는다.
 ```kotlin
 class Outer {
