@@ -1,4 +1,5 @@
 ## Object Expressions and Declarations
+[관련 작성 예제 보기](https://github.com/myungpyo/study-kotlin/blob/master/src/com/smp/kotlin/jvm/Objects.kt)
 
 때때로 우린 어떤 클래스에서 조금 변형된 오브젝트가 필요한데 명시적으로 새로운 서브클래스를 생성하고 싶진 않을 때가 있다. Java 에서는 이런 케이스를 익명 내부 클래스로 다룬다. Kotlin 이런류의 컨셉을 **object expressions** 와 **object declarations** 로 일반화 하였다.
 
@@ -108,3 +109,44 @@ object DefaultListener : MouseAdapter() {
 오브젝트 선언은 로컬이 될 수 없다.(함수 블록에서 바로 중첩되어 선언되는), 하지만 다른 오브젝트선언이나 내부클래스가 아닌곳에는 중첩될 수 있다.
 
 ### Companion Object
+클래스 내부에서의 오브젝트 정의는 `companion` 키워드로 정의할 수 있다.
+```kotlin
+class MyClass {
+    companion object Factory {
+        fun create(): MyClass = MyClass()
+    }
+}
+```
+컴패니언 오브젝트는 단순히 클래이명을 이용하여 호출될 수 있다.
+```kotlin
+val instance = MyClass.create()
+```
+컴패니언 오브젝트의 이름은 `Companion` 이라는 이름으로 사용할 것이라면 생략될 수 있다.
+```kotlin
+class MyClass {
+    companion object {
+    }
+}
+
+val x = MyClass.Companion
+```
+컴패니언 오브젝트의 멤버들이 다른 언어들의 정적 멤버처럼 보인다 하더라도, 실행시간에 컴패니언 오브젝트들은 인터페이스를 구현한 오브젝트처럼 여전히 실제 오브젝트의 인스턴스 멤버라는 점을 기억하자.
+```kotlin
+interface Factory<T> {
+    fun create(): T
+}
+
+
+class MyClass {
+    companion object : Factory<MyClass> {
+        override fun create(): MyClass = MyClass()
+    }
+}
+```
+하지만, JVM 환경에서는 `@JvmStatic` 어노테이션을 사용한다면 정적 메서드와 필드를 갖는 컴패니언 오브젝트 멤버를 가질 수 있다.
+
+### object expressions 과 object declarations 와의 의미상 차이
+object expressions 와 object declarations 사이에는 한가지 중요한 차이가 있다.
+- object expressions 는 사용되는 순간 즉시 초기화되고 실행된다.
+- object declarations 는 처음 접근 시 까지 지연되어 초기화된다.
+- 컴패니언 오브젝트는 그에 상응하는 클래스가 로드될 때 초기화 된다. (Java 정적 초기화에 맞추어)
