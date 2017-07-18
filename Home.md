@@ -32,7 +32,7 @@ Summarize Kotlin official guide
  ([Official](https://kotlinlang.org/docs/reference/enum-classes.html))
   - [오브젝트](https://github.com/myungpyo/study-kotlin/wiki/Objects-(ko))
  ([Official](https://kotlinlang.org/docs/reference/object-declarations.html))
-  - [위임(delegation)]()
+  - [위임(delegation)](https://github.com/myungpyo/study-kotlin/wiki/Delegation-(ko))
  ([Official](https://kotlinlang.org/docs/reference/delegation.html))
   - [위임된 속성(delegated properties)]()
  ([Official](https://kotlinlang.org/docs/reference/delegated-properties.html))
