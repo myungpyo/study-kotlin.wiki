@@ -30,7 +30,7 @@ Summarize Kotlin official guide
  ([Official](https://kotlinlang.org/docs/reference/nested-classes.html))
   - [열거형 클래스](https://github.com/myungpyo/study-kotlin/wiki/Enum-Classes-(ko))
  ([Official](https://kotlinlang.org/docs/reference/enum-classes.html))
-  - [오브젝트]()
+  - [오브젝트](https://github.com/myungpyo/study-kotlin/wiki/Objects-(ko))
  ([Official](https://kotlinlang.org/docs/reference/object-declarations.html))
   - [위임(delegation)]()
  ([Official](https://kotlinlang.org/docs/reference/delegation.html))
