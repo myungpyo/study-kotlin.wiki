@@ -26,7 +26,7 @@ Summarize Kotlin official guide
  ([Official](https://kotlinlang.org/docs/reference/sealed-classes.html))
   - [제네릭]()
  ([Official](https://kotlinlang.org/docs/reference/generics.html))
-  - [중첩 클래스]()
+  - [중첩 클래스](https://github.com/myungpyo/study-kotlin/wiki/Nested-classes-(ko))
  ([Official](https://kotlinlang.org/docs/reference/nested-classes.html))
   - [열거형 클래스]()
  ([Official](https://kotlinlang.org/docs/reference/enum-classes.html))
