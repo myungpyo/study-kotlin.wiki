@@ -122,9 +122,110 @@ fun demo(x: Comparable<Number>) {
 }
 ```
 단어 in과 out은 자명하므로(이미 꽤 오랜 시간 C#에서 성공적으로 사용하고 있다) 위에서 언급한 기억하기 위한 PECS가 실제로 필
-요 없고 더 상위 목표를 위해 바깔 수 있다고 생각한다.
+요 없고 더 상위 목표를 위해 바뀔 수 있다고 생각한다.
 실존주의 변환: Consumer in, Producer out! :-)
 
 ### Type projections
+사용-위치 가변(Use-site variance): 타입 프로젝션
+
+타입 파라미터 T를 out으로 선언하는 것은 매우 편리하고 사용 위치에서 하위타입 관련 문제가 없다. 좋다. 그런데 클래스가 실제로
+T 만 리턴하도록 제한이 있을 때 그것으로 못하는 건 무얼까? Array가 좋은 예이다.
+```kotlin
+class Array<T>(val size: Int) {
+    fun get(index: Int): T { /* ... */ }
+    fun set(index: Int, value: T) { /* ... */ }
+}
+```
+이 클래스는 T 에 대해 공변(covariant)도 반공변(contravariant)도 될 수 없다. 게다가 유연하지 못하게 강제한다. 다음 함수를 보자:
+```kotlin
+fun copy(from: Array<Any>, to: Array<Any>) {
+    assert(from.size == to.size)
+    for (i in from.indices)
+        to[i] = from[i]
+}
+```
+이 함수는 한 배열에서 다른 배열로 항목을 복사한다. 실제로 함수 실행을 시도해보자:
+```kotlin
+val ints: Array<Int> = arrayOf(1, 2, 3)
+val any = Array<Any>(3) { "" } 
+copy(ints, any) // Error: expects (Array<Any>, Array<Any>)
+```
+여기서 익숙한 문제가 발생한다. Array<T> 는 T 에 대해 무공변(invariant)하므로 Array<Int> 와 Array<Any> 는 서로 상대
+방의 하위타입이 아니다. 왜 그럴까? copy는 나쁜 짓을 할지 모르기 때문이다. 예를 들어, String을 from 에 쓰려고 시도하는데 실제
+로 from 에 Int 배열을 전달했다면 나중에 ClassCastException 이 발생할 수 있다.
+여기서 원하는 것은 copy() 가 그런 나쁜 짓을 하지 않는 것을 보장하는 것이다. 이 메서드가 from 에 쓰지 못하게 하려면 다음과
+같이 하면 된다
+```kotlin
+fun copy(from: Array<out Any>, to: Array<Any>) {
+ // ...
+}
+```
+여기서 사용한 것을 타입 프로젝션(type projection)이라고 한다. 이 코드에서 from 은 단순 배열이 아닌 제한된(projected) 배열
+이다. 오직 타입 파라미터 T 를 리턴하는 메서드만 호출할 수 있다. 이 예의 경우 get() 만 호출할 수 있다. 이것이 코틀린의 사용-위
+치 가변(use-site variance) 접근 방식이다. 자바의 Array<? extends Object> 에 해당하지만 더 간단하다.
+in을 이용해서 타입을 프로젝션할 수 있다.
+```kotlin
+fun fill(dest: Array<in String>, value: String) {
+    // ...
+}
+```
+Array<in String> 은 자바의 Array<? super String> 에 해당하며 CharSequence 의 배열이나 Object 의 배열을
+fill() 함수에 전달할 수 있다.
+
+### Star-projection
+때때로 타입 인자에 대해 알지 못하지만 안전한 방법으로 인자를 사용하고 싶을 때가 있다. 여기서 안전한 방법은 제네릭 타입에 그런
+프로젝션을 정의해서, 제네릭 타입의 모든 컨크리트 인스턴스가 그 프로젝션의 하위 타입이 되도록 하는 것이다.
+코틀린은 이를 위해 스타-프로젝션(star-projection)이라 불리는 구문을 제공한다.
+- Foo<out T> 에 대해, T 가 uppber bound TUpper 를 갖는 공변(covariant) 타입 파라미터면 Foo<*> 은 Foo<out
+TUpper> 와 같다. 이는 T 를 몰라도 안전하게 Foo<*> 에서 TUpper 값을 읽을 수 있다는 것을 의미한다.
+- Foo<in T> 에 대해, T 가 반공변(contravariant) 타입 파라미터면 Foo<*> 는 Foo<in Nothing> 와 같다. 이는 T 를 모
+를 때 안전하게 Foo<*> 에 쓸 수 없다는 것을 의미한다.
+- Foo<T> 에 대해, T 가 uppber bound TUpper 를 갖는 무공변(invariant) 타입 파라미터면, Foo<*> 는 값을 읽을 때는
+Foo<out TUpper> 와 동일하고 값을 쓸 때는 Foo<in Nothing> 와 동일하다.
+
+지네릭 타입이 여러 타입 파라미터를 가질 경우 각각 독립적으로 프로젝션할 수 있다. 예를 들어 interface Function<in T,
+out U> 타입을 정의하면 다음의 스타-프로젝션을 생각할 수 있다.
+
+- Function<*, String> 은 Function<in Nothing, String> 을 의미한다.
+- Function<Int, *> 은 Function<Int, out Any?> 를 의미한다.
+- Function<*, *> 은 Function<in Nothing, out Any?> 을 의미한다.
+주의: 스타-프로젝션은 자바의 raw 타입과 매우 유사하지만 안전하다.
+
+### Generic functions
+클래스 뿐만이 아니라 함수도 타입파라미터를 가질 수 있다. 타입파라미터는 함수이름 전에 온다.
+```kotlin
+fun <T> singletonList(item: T): List<T> {
+    // ...
+}
+
+fun <T> T.basicToString() : String {  // extension function
+    // ...
+}
+```
+제네릭 함수를 호출하기 위해서는, 호출 시 함수명 뒤에 타입 아규먼트를 명시해야 한다.
+```kotlin
+val l = singletonList<Int>(1)
+```
+
+### 제네릭 제약
+주어진 타입 파라미터를 대체할 수 있는 모든 가능한 타입은 지네릭 제약(constraints)에 따라 제한된다.
+가장 일반적인 제약은 자바의 extends 키워드에 해당하는 upper bound이다.
+```kotlin
+fun <T : Comparable<T>> sort(list: List<T>) {
+  // ...
+}
+```
+콜론 뒤에 지정한 타입이 upper bound이다. Comparable<T> 의 하위타입만 T 를 대체할 수 있다. 다음 예를 보자.
+```kotlin
+sort(listOf(1, 2, 3)) // OK. Int는 Comparable<Int>의 하위타입이다.
+sort(listOf(HashMap<Int, String>())) // 에러: HashMap<Int, String>은 Comparable<HashMap<Int, String>>의 하위타입이 아니다.
+```
+uppber bound를 지정하지 않을 경우 기본 upper bound는 Any? 이다. 타입 브래킷 안에 오직 한 개의 upper bound만 지정할 수 있다.
+동일 타입 파라미터에 대해 한 개 이상의 upper bound가 필요하면 별도의 where-절을 사용해야 한다.
+```kotlin
+fun <T> cloneWhenGreater(list: List<T>, threshold: T): List<T> where T : Comparable, T : Cloneable {
+    return list.filter { it > threshold }.map { it.clone() }
+}
+```
 
 
