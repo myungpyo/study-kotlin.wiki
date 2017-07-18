@@ -24,7 +24,7 @@ Summarize Kotlin official guide
  ([Official](https://kotlinlang.org/docs/reference/data-classes.html))
   - [Sealed 클래스](https://github.com/myungpyo/study-kotlin/wiki/Sealed-Classes-(ko))
  ([Official](https://kotlinlang.org/docs/reference/sealed-classes.html))
-  - [제네릭]()
+  - [제네릭](https://github.com/myungpyo/study-kotlin/wiki/Generics-(ko))
  ([Official](https://kotlinlang.org/docs/reference/generics.html))
   - [중첩 클래스](https://github.com/myungpyo/study-kotlin/wiki/Nested-classes-(ko))
  ([Official](https://kotlinlang.org/docs/reference/nested-classes.html))
