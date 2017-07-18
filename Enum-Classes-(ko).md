@@ -1,4 +1,6 @@
 ## 열거형 클래스
+[관련 작성 예제 보기](https://github.com/myungpyo/study-kotlin/blob/master/src/com/smp/kotlin/jvm/EnumClasses.kt)
+
 열거형 클래스의 기본적인 사용례는 타입에 안전한 열거형의 구현이다.
 ```kotlin
 enum class Direction {
