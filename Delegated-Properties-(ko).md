@@ -154,4 +154,19 @@ fun example(computeFoo: () -> Foo) {
 - `property` - 'getValue()` 와 동일
 - new value - 위임 대상 속성과 같은 타입 혹은 그 상위 타입이어야 한다.
 
-`getValue()` 와 `setValue()` 함수는 위임 클래스의 멤버 함수 혹은 확장 함수로 제공될 수 있다.
+`getValue()` 와 `setValue()` 함수는 위임 클래스의 멤버 함수 혹은 확장 함수로 제공될 수 있다. 후자는 이런 기능을 제공하지 않는 오브젝트에 위임 속성이 필요할 때 편리하다. 두 함수 모두 `operator` 키워드로 표시되어야 한다.
+
+위임 클래스는 필요한 `operator` 메서드가 정의된 `ReadOnlyProperty` 와 `ReadWriteProperty` 인터페이스 중 하나를 구현할 수 있다. 이 인터페이스들은 Kotlin 표준 라이브러리에 정의되어 있다.
+```kotlin
+interface ReadOnlyProperty<in R, out T> {
+    operator fun getValue(thisRef: R, property: KProperty<*>): T
+}
+
+interface ReadWriteProperty<in R, T> {
+    operator fun getValue(thisRef: R, property: KProperty<*>): T
+    operator fun setValue(thisRef: R, property: KProperty<*>, value: T)
+}
+```
+
+### Translation Rules
+
