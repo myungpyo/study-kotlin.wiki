@@ -130,3 +130,104 @@ fun double(x: Int) = x * 2
 ```
 
 ### 명시적인 반환 타입
+블록 바디를 갖는 함수는 `Unit`을 반환하려는 의도가 아니라면(옵셔널한) (Single line expression function 과 달리) 명시적으로 반환타입을 지정해줘야 한다. Kotlin 은 블록 바디를 갖는 함수의 반환 타입을 추론하지 못한다. 왜냐하면 그러한 함수들은 바디에 복잡한 분기들이 있기 때문이며, 코드를 읽는 이에게도 반환타입이 명확해지지 않게 될 것이기 때문이다.(가끔은 컴파일러 조차도 명확한 반환 타입을 알 수 없을 것이다).
+
+### 동적 아규먼트 개수 (Varargs)
+어떤 함수의 어떤 파라미터(일반적으로 마지막 파라미터)는 `vararg` 로 표시될 수 있다.
+```kotlin
+fun <T> asList(vararg ts: T): List<T> {
+    val result = ArrayList<T>()
+    for (t in ts) // ts is an Array
+        result.add(t)
+    return result
+}
+```
+동적 길이 아규먼트 함수에 아규먼트 전달:
+```kotlin
+val list = asList(1, 2, 3)
+```
+함수 안에서 `T` 타입 `vararg` 파라미터는 `T` 의 배열로 보인다. 위 예제에서 `ts` 값의 타입은 `Array<out T>` 이다.
+
+오로지 한개의 파라미터만 `vararg`로 표시될 수 있을 것이다. 만약 `vararg` 파라미터가 마지막 파라미터가 아니라면, `vararg` 파라미터 이후의 파라미터들은 명명된 아규먼트 문법을 이용하여 전달하거나, 파라미터가 함수 타입이라면 괄호 밖의 람다로 전달 될 수 있다.
+
+`vararg` 함수를 호출할 때 우리는 `asList(1, 2, 3)` 과 같이 하나 하나 값을 넘기거나, 이미 배열을 가지고 있고 그 항목들을 함수로 넘기고 있다면 우린 **spread** 연산자를 사용할 수 있다. (* 를 배열 앞에 붙여서)
+```kotlin
+val a = arrayOf(1, 2, 3)
+val list = asList(-1, 0, *a, 4)
+```
+
+### 함수의 범위
+Kotlin 에서 함수는 파일의 최상위 레벨에 정의될 수 있으며, 이는 Java나 C#, Scala 와 같은 언어와 달리 함수를 정의하기 위해 클래스가 필수는 아님을 의미한다. 최상위 레벨 함수 이외에 멤버 함수와 확장 함수로써 지역적으로 정의될 수 있다.
+
+### 지역 함수
+Kotlin은 지역 함수를 지원한다. (함수안에 정의되는 함수)
+```kotlin
+fun dfs(graph: Graph) {
+    fun dfs(current: Vertex, visited: Set<Vertex>) {
+        if (!visited.add(current)) return
+        for (v in current.neighbors)
+            dfs(v, visited)
+    }
+
+    dfs(graph.vertices[0], HashSet())
+}
+```
+지역 함수는 지역 함수가 정의 된 외부 함수의 지역 변수(closure)에 접근할 수 있다. 그러므로 위와 같은 케이스에서 `visited` 는 지역 변수가 될 수 있다.
+```kotlin
+fun dfs(graph: Graph) {
+    val visited = HashSet<Vertex>()
+    fun dfs(current: Vertex) {
+        if (!visited.add(current)) return
+        for (v in current.neighbors)
+            dfs(v)
+    }
+
+    dfs(graph.vertices[0])
+}
+```
+
+### 멤버 함수
+멤버 함수는 클래스나 오브젝트 안에 정의 된 함수이다.
+```kotlin
+class Sample() {
+    fun foo() { print("Foo") }
+}
+```
+멤버 함수는 . (dot) 표기법으로 호출된다.
+```kotlin
+Sample().foo() // creates instance of class Sample and calls foo
+```
+클래스와 멤버 오버라이딩에 대한 더 자세한 정보는 (Classes 와 Inheritance 챕터 참고)
+
+### 제네릭 함수
+함수들은 함수 이름 바로 앞에 < > 꺾쇠로 표기하여 제네릭 파라미터를 가질 수 있다.
+```kotlin
+fun <T> singletonList(item: T): List<T> {
+    // ...
+}
+```
+제네릭에 대한 더 자세한 정보는 Generics 챕터 참고.
+
+### 인라인 함수, 확장 함수, 고계 함수
+위 함수들은 모두 개별 챕터에서 자세히 다룸.
+
+### 꼬리 재귀 함수
+Kotlin 은 꼬리 재귀라 알려진 함수형 프로그래밍 스타일을 지원한다. 이것은 반목문으로 작성될 수 있는 어떤 알고리즘을 스택 오버플로우의 위험 없이 재귀함수로 작성할 수 있게 해 준다. 함수가 `tailrec` 로 표기되고 요구되는 형식을 만족하면, 컴파일러가 재귀를 최적화 해서 빠르고 효율적인 루프 기반 버전으로 변경한다.
+```kotlin
+tailrec fun findFixPoint(x: Double = 1.0): Double
+        = if (x == Math.cos(x)) x else findFixPoint(Math.cos(x))
+```
+이 코드는 수학의 상수값인 코사인의 고정소수점을 계산한다. 이 코드는 1.0에서 시작해서 더 이상 값이 바뀌지 않을 때까지
+Math.cos를 반복해서 호출한다. 결과는 0.7390851332151607이다. 이 코드는 전통적인 방식의 다음 코드와 같다.
+```kotlin
+private fun findFixPoint(): Double {
+    var x = 1.0
+    while (true) {
+        val y = Math.cos(x)
+        if (x == y) return y
+        x = y
+    }
+}
+```
+tailrec 제한자가 가능하려면 함수는 반드시 마지막에 자신을 호출해야 한다. 재귀 호출 뒤에 다른 코드가 있다면 꼬리 재귀를 사
+용할 수 없다. try/catch/finally 블록에서는 사용할 수 없다. 현재 재귀 호출은 JVM 기반에서만 지원한다.
