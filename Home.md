@@ -39,7 +39,7 @@ Summarize Kotlin official guide
 - 함수와 람다
   - [함수](https://github.com/myungpyo/study-kotlin/wiki/Functions-(ko))
  ([Official](https://kotlinlang.org/docs/reference/functions.html))
-  - [람다]()
+  - [람다](https://github.com/myungpyo/study-kotlin/wiki/Lambdas-(ko))
  ([Official](https://kotlinlang.org/docs/reference/lambdas.html))
   - [인라인 함수]()
  ([Official](https://kotlinlang.org/docs/reference/inline-functions.html))
