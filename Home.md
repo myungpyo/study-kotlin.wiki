@@ -37,7 +37,7 @@ Summarize Kotlin official guide
   - [위임 속성(delegated properties)](https://github.com/myungpyo/study-kotlin/wiki/Delegated-Properties-(ko))
  ([Official](https://kotlinlang.org/docs/reference/delegated-properties.html))
 - 함수와 람다
-  - [함수]()
+  - [함수](https://github.com/myungpyo/study-kotlin/wiki/Functions-(ko))
  ([Official](https://kotlinlang.org/docs/reference/functions.html))
   - [람다]()
  ([Official](https://kotlinlang.org/docs/reference/lambdas.html))
