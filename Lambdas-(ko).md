@@ -152,3 +152,45 @@ ints.filter(fun(item) = item > 0)
 ```
 익명 함수의 반환타입 추론은 일반적인 함수와 같이 동작한다. 익명함수의 반환 타입은 표현식 바디를 갖을 경우 표현식을 통해 자동으로 추론되고, 블록 바디 { }를 갖는 경우에는 명시적으로 기술되어야 하며, 아니라면 `Unit` 을 반환하는 것으로 고려된다.
 
+### 클로저
+람다 표현식이나 익명 함수 (지역 함수나 오브젝트 표현식을 포함한)는 그것의 클로저에 접근할 수 있다. 여기서 클로저란 현재 표현식의 외부에 정의 된 변수를 말한다. Java 와 달리, 클로저에 캡쳐된 변수는 변경 가능하다.
+```kotlin
+var sum = 0
+ints.filter { it > 0 }.forEach {
+    sum += it
+}
+print(sum)
+```
+### 함수식과 리시버
+Kotlin 은 함수식을 특정 리시버 오브젝트와 함께 호출하는 기능을 가지고 있다. 함수식 바디 안에서 여러분은 추가적인 지시자 없이 리시버 오브젝트의 메서드들을 호출할 수 있다. 이것은 함수 바디에서 리시버 오브젝트의 멤버에 접근하게 해주는 확장함수와 비슷하다. 이러한 사용 패턴 중 가장 중요한 예로는 **Type-safe Groovy-style builders** 가 있다.
+
+그러한 함수식의 타입은 리시버와 함께 쓰인 함수 타입이다.
+```kotlin
+sum : Int.(other: Int) -> Int
+```
+이 함수식은 마치 리시버 오브젝트의 메서드 인것처럼 호출될 수 있다.
+```kotlin
+1.sum(2)
+```
+익명 함수 문법은 함수식의 리시버 타입을 직접적으로 명시할수 있도록 해준다. 이것은 리시버와 함께 함수타입의 변수를 정의 해 놓고 추후에 사용하려 할 때 유용하다.
+```kotlin
+val sum = fun Int.(other: Int): Int = this + other
+```
+
+람다 표현식은 리시버 타입이 컨텍스트로부터 추론될 수 있을 때 함수식으로 사용될 수 있다.
+```kotlin
+class HTML {
+    fun body() { ... }
+}
+
+fun html(init: HTML.() -> Unit): HTML {
+    val html = HTML()  // create the receiver object
+    html.init()        // pass the receiver object to the lambda
+    return html
+}
+
+
+html {       // lambda with receiver begins here
+    body()   // calling a method on the receiver object
+}
+```
