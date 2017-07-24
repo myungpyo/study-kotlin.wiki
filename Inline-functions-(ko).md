@@ -1,5 +1,5 @@
 ## 인라인 함수
-[관련 작성 예제 보기)()
+[관련 작성 예제 보기](https://github.com/myungpyo/study-kotlin/blob/master/src/com/smp/kotlin/jvm/InlineFunctions.kt)
 
 고차 함수의 사용은 어느정도 런타임 성능문제를 내재하고 있다. 각각의 함수는 오브젝트이며, 그것들은 함수 바디에서 접근하는 변수들을 위해 클로저를 캡쳐한다. 메모리 할당 (함수 오브젝트와 클래스 모두) 과 가상 호출은 런타임 오버헤드를 초래한다.
 
