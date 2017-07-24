@@ -113,3 +113,35 @@ inline fun <reified T> TreeNode.findParentOfType(): T? {
     return p as T?
 }
 ```
+위 예제에서 타입 파라미터에 `reified` 지시자를 할당했고, 이제 함수 안에서 마치 일반 클래스 인 것처럼 접근 가능하다. 함수가 인라인화 되었기 때문에 리플렉션은 필요 없으며, `!is` 나 `as` 같은 일반적인 연산자들도 동작한다. 또한, 우리는 위에 언급한 것 처럼 호출 할 수있다.
+`myTree.findParentOfType<MyTreeNodeType>()`
+
+상당 부분에서 리플렉션이 필요 없게 되었다해도, 우리는 여전히 reified 타입 파라미터와 함께 리플렉션을 사용할 수 있다.
+```kotlin
+inline fun <reified T> membersOf() = T::class.members
+
+fun main(s: Array<String>) {
+    println(membersOf<StringBuilder>().joinToString("\n"))
+}
+```
+inline 으로 표시되지 않은 일반적인 함수들은 reified 파리미터들을 가질 수 없다. 실행 시간 표현이 아닌 타입(비-reified 파라미터 혹은 `Nothing` 같은 가상 타입)들은 reified 타입 파라미터의 아규먼트로 사용될 수 없다.
+
+더 깊은 수준의 내용은 스펙 문서를 참고하자.
+
+### 인라인 속성 (Kotlin 1.1 부터 지원)
+`inline` 지시자는 Backing field 를 갖지 않는 속성의 접근자에 사용될 수 있다. 각각의 속성 접근자에 따로 지정 가능하다.
+```kotlin
+val foo: Foo
+    inline get() = Foo()
+
+var bar: Bar
+    get() = ...
+    inline set(v) { ... }
+```
+물론, 속성의 접근자 전체에 적용되도록 속성 자체에 적용하는 것도 가능하다.
+```kotlin
+inline var bar: Bar
+    get() = ...
+    set(v) { ... }
+```
+호출 지점에서 접근자 함수들은 일반 함수에서와 동일하게 인라인화 된다.
