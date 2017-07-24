@@ -41,7 +41,7 @@ Summarize Kotlin official guide
  ([Official](https://kotlinlang.org/docs/reference/functions.html))
   - [람다](https://github.com/myungpyo/study-kotlin/wiki/Lambdas-(ko))
  ([Official](https://kotlinlang.org/docs/reference/lambdas.html))
-  - [인라인 함수]()
+  - [인라인 함수](https://github.com/myungpyo/study-kotlin/wiki/Inline-functions-(ko))
  ([Official](https://kotlinlang.org/docs/reference/inline-functions.html))
   - [코루틴]()
  ([Official](https://kotlinlang.org/docs/reference/coroutines.html))
