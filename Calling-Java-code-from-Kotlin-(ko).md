@@ -149,4 +149,59 @@ Kotlin 은 몇몇 자바 타입들을 특별하게 다룬다. 해당 타입들�
 |String[]|kotlin.Array<(out) String>!|
 
 ### Kotlin 에서 자바 제네릭
+Kotlin 에서 제네릭은 자바에서와 조금 다르다. 자바 타입을 Kotlin 으로 가져올때 우리는 몇몇 변환을 수행한다.
+- 자바의 와일드 카드들은 타입 프로젝션으로 변환된다.
+  - `Foo<? extends Bar>` 는 `Foo<out Bar!>!` 가 된다.
+  - `Foo<? super Bar>` 는 `Foo<in Bar!>!` 가 된다.
+- 자바의 Raw 타입은 스타 프로젝션으로 변환된다.
+  - `List` 는 `List<*>!` 로 변환된다. (`List<out Any?>!`
 
+자바에서와 같이 Kotlin 의 제네릭은 런타임에 그 정보가 남아있지 않다. 즉, 오브젝트들은 그 생성자로 전달된 실제 타입 아규먼트에 대한 정보를 전달할 수 없다. `ArrayList<Integer>()` 는 `ArrayList<Character>()` 와 구분이 되지 않는다. 이것은 제네릭이 고려되면 `is` 체크가 불가능해지게 만든다. Kotlin 은 star-projected 제네릭 타입에 대해서만 `is` 체크를 허용한다.
+```kotlin
+if (a is List<Int>) // Error: cannot check if it is really a List of Ints
+// but
+if (a is List<*>) // OK: no guarantees about the contents of the list
+```
+
+### 자바 배열
+Kotlin 에서 배열은 자바에서와 같이 invariant 이다. 이것은 Kotlin 이 우리가 `Array<String>` 을 `Array<Any>` 에 할당할 수 없게 하여 런타임 오류를 방지함을 의미한다. 하위 클래스의 배열을 상위 클래스의 배열로 Kotlin 메서드로 전달하는 것도 금지되어 잇다. 하지만 자바 메서드로는 허용된다. (`Array<(out) String>!` 의 플랫폼 타입을 통해서)
+
+배열은 자바에서 박싱/언박싱으로 성능 비용을 피하기 위해서 원시 데이터 타입으로 사용된다. Kotlin 에서는 구현 상세를 감추므로, 자바코드를 연동하기 위한 방안이 필요하다. 그래서 이런 각각의 원시 배열 타입들을 위한 특화된 클래스들이 있다(`IntArray`, `DoubleArray`, `CharArray`, 등등). 이 클래스들은 `Array` 클래스와 연관되어 있지 않으며, 최대 성능을 위해 자바 원시 배열로 컴파일 된다.
+
+int 형 인덱스를 파라미터로 받는 자바 메서드가 있다고 상상해보자.
+```java
+public class JavaArrayExample {
+
+    public void removeIndices(int[] indices) {
+        // code here...
+    }
+}
+```
+원시 값의 배열을 전달하기 위해서 Kotlin에서는 아래와 같이 하면 된다.
+```kotlin
+val javaObj = JavaArrayExample()
+val array = intArrayOf(0, 1, 2, 3)
+javaObj.removeIndices(array)  // passes int[] to method
+```
+JVM 바이트 코드로 컴파일할 때, 컴파일러는 배열로의 접근을 최적화하여 오버헤드가 발생하지 않는다.
+```kotlin
+val array = arrayOf(1, 2, 3, 4)
+array[x] = array[x] * 2 // no actual calls to get() and set() generated
+for (x in array) { // no iterator created
+    print(x)
+}
+```
+심지어 우리가 인덱스 기반으로 탐색할 때에도, 어떠한 오버헤드도 발생하지 않는다.
+```kotlin
+for (i in array.indices) { // no iterator created
+    array[i] += 2
+}
+```
+마지막으로, in-checks 또한 오버헤드가 없다.
+```kotlin
+if (i in array.indices) { // same as (i >= 0 && i < array.size)
+    print(array[i])
+}
+```
+
+### 자바 가변인자 (Varargs)
