@@ -33,7 +33,7 @@ async {
     ...
 }
 ```
-계속 비유하자면, `await()` 은 특정 계산이 완료되고 그 결과를 반환할 때 까지 중단하는 중단 함수가 될 수 있다. (물론, `async {}` 블록에서 호출 가능한 함수도 되고)
+계속 비유하자면, `await()` 은 특정 계산이 완료되고 그 결과를 반환할 때 까지 중단하는 중단 함수가 될 수 있다. (물론, `async {}` 블록에서 호출 가능한 함수이다.)
 ```kotlin
 async {
     ...
@@ -59,3 +59,120 @@ class Derived: Base {
     override suspend fun foo() { ... }
 }
 ```
+
+### @RestrictsSuspension annotation
+확장 함수 (람다 포함) 역시 일반 함수와 마찬가지로 `suspend` 로 지정 될 수 있다. 이것은 DSL 이나 사용자가 확장한 다른 API의 생성을 활성화한다. 몇몇 경우에서 라이브러리 개발자는 사용자가 Coroutine 을 중단하는 새로운 방법을 추가하는 것을 방지해야할 필요가 있다.
+
+이렇게 하기 위해서, **@RestrictsSuspension** 어노테이션이 사용될 수 있다. 리시버 클래스나 인터페이스 `R` 에 이 어노테이션이 붙으면, 모든 중단 확장 함수들은 `R` 의 멤버 혹은 그것의 확장 함수로 위임되어야 한다. 확장 함수는 서로 무한정 위임될 수 없기 때문에(프로그램이 끝나지 않음), 이러한 제약은 모든 중단이 라이브러리 개발자가 완전히 통제할 수 있는 `R`의 멤버를 호출함으로써 발생하는 것을 보장한다.
+
+이것은 드문 케이스에 적절한데, 모든 중단이 라이브러리 안에서 특별한 방법으로 처리될 때가 그 경우이다. 예를들어, 아래 설명한 `buildSequence()`함수를 통한 제너레이터를 구현할 때, 우리는 Coroutine 에서 어떠한 중단 호출이라도 결국 `yield()` 혹은 `yieldAll()` 이 호출됨을 확실히 해야한다. 이것이 바로 `SequenceBuilder` 가 `@RestrictsSuspension` 어노테이션이 붙은 이유이다.
+```kotlin
+@RestrictsSuspension
+public abstract class SequenceBuilder<in T> {
+    ...
+}
+```
+
+### Coroutine 의 내부 동작
+이 챕터에서 Coroutine 이 하부에서 어떻게 동작하는지에 대한 모든것을 설명하지는 않을 것이다. 하지만 어떤일이 실제로 발생하는지에 대한 아이디어의 전달은 중요하다고 생각한다.
+
+Coroutine 은 오로지 컴파일 기술을 통해 구현되었다. (VM 이나 OS 지원은 필요치 않다) 그리고 중단은 코드 변형을 통해서 동작한다. 기본적으로, 모든 중단 함수는(최적화가 적용되겠지만 여기서 그 내용을 다루진 않겠다) State machine 으로 변형되는데, 이는 중단 호출에 부합하는 상태를 나타낸다. 중단 직전에 컴파일러에 의해 생성된 클래스의 필드에 현재 로컬 변수들의 상태가 쓰여진다. Coroutine 이 재개되면, 로컬 변수들은 복구되고 State machine 은 중단 직후 시점으로 이동하여 계속 수행된다.
+
+중단된 Coroutine 은 그 중단 상태와 로컬 변수들의 정보를 갖는 오브젝트로 저장되고 전달될 수 있다. 그런 오브젝트의 타입은 `Continuation` 이며, 여기서 설명하는 전반적인 코드 변형은 전통적인 [Continuation-passing style](https://en.wikipedia.org/wiki/Continuation-passing_style) 을 따른다. 따라서, 중단 함수는 하부에서 부가적인 `Continuation` 타입의 파라미터를 취한다.
+
+Coroutine 이 어떻게 동작하는지에 대한 더 자세한 내용은 [Design document](https://github.com/Kotlin/kotlin-coroutines/blob/master/kotlin-coroutines-informal.md) 에서 확인 가능하다. 다른 언어들(C#, ECMAScript 2016 같은)의 async/await 같은 표현이 Kotlin Coroutine 만큼 일반적으로 구현되어 있진 않지만 여기서도 동일하게 적용된다.
+
+### Coroutine 의 실험 상태
+Coroutine 의 디자인은 실험적이다. 이는 다음 배포 시 변경될 수 있음을 의미한다. Kotlin 1.1 에서 Coroutine 을 컴파일하면 기본적으로 경고가 발생한다. **The feature "coroutines" is experimental.** 경고를 제거하기 위해서, **opt-in flag** 를 명시할 필요가 있다.
+
+그 실험적인 상태로 인해서, 표준 라이브러리의 Coroutine 관련 API 는 `kotlin.coroutines.experimental` 패키지에 위치해 있다. 디자인이 확정되고 실험적인 상태를 끝내게 되면, 최종 API 는 `kotlin.coroutines` 로 옮겨질 것이다. 그리고 실험 적용되었던 패키지는 하위 호환을 위해 유지될 것이다.(아마도 별도의 arifact 로. e.g. maven artifact)
+
+**중요**: 우리는 라이브러리 개발자가 동일한 규칙을 따를 것을 추천하다. Coroutine 기반의 API를 노출하는 패키지 마지막에 "experimental" 을 붙여서 라이브러리가 binary compatible 하도록 만들어라(`com.example.experimental). 최종 API 가 배포되면, 다음의 단계를 따르면 된다.
+
+- 모든 API 를 `com.example` 로 옮기자. (패키지 마지막의 experimental 제거)
+- 하위 호환성을 위해서 experimental 패키지는 유지
+
+이것은 라이브러리 사용자의 마이그레이션 문제를 최소화 시켜줄 것이다.
+
+### 표준 API
+Coroutine은 세가지 주 요소로 이루어 진다.
+- 언어 지원(위에 언급한 중단 함수 같은)
+- 코틀린 표준 라이브러리의 저수준 Core API
+- 사용자 코드에서 바로 사용할 수 있는 고수준 API
+
+### 저수준 API: kotlin.coroutines
+저수준 API 는 상대적으로 작고 고수준 라이브러리의 생성 이외의 목적으로 사용되어서는 안된다. 그것은 두개의 주 패키지들로 구성된다.
+- kotlin.coroutines.experimental 의 메인 타입들과 원시 타입들
+  - `createCoroutine()`
+  - `startCoroutine()`
+  - `suspendCoroutine()`
+- kotlin.coroutines.experimental.intrinsics 의 더 낮은 레벨의 intrinsics
+  - `suspendCoroutineOrReturn`
+
+이러한 API 들의 더 자세한 사용법은 [이곳](https://github.com/Kotlin/kotlin-coroutines/blob/master/kotlin-coroutines-informal.md)에서 찾을 수 있다.
+
+### kotlin.coroutines 의 Generators API
+제공되는 유일한 **애플리케이션 수준** 의 함수들은 `kotlin.coroutines.experimental` 의 아래 함수들이다.
+- buildSequence()
+- buildIterator()
+
+이것들은 `kotlin-stdlib` 에 위치하는데, 이것들이 Sequence 와 관련이 있기 때문이다. 사실, 이러한 함수들은(여기선 우리 스스로 `buildSequence()` 로만 제한) generators 를 구현한다. (손쉽게 지연 시퀀스를 생성할 수 있도록 지원하는)
+```kotlin
+val fibonacciSeq = buildSequence {
+    var a = 0
+    var b = 1
+
+    yield(1)
+
+    while (true) {
+        yield(a + b)
+
+        val tmp = a + b
+        a = b
+        b = tmp
+    }
+}
+```
+이것은 지연을 생성하며, 잠재적으로 무한 피보자치 시퀀스를 만들며, `yield()`함수의 호출에 의한 연속된 피보나치 수를 발생시키는 Coroutine 을 생성함으로써 그 동작을 수행한다. 이러한 시퀀스의 매 단계를 순회할 때 우리는 Coroutine 을 다음 수를 발생시키는 부분을 실행하게 된다. 그러므로 우리는 이 시퀀스로부터 유한한 수의 목록을 얻을 수 있다. `fibonacciSeq.take(8).toList()` 은 '[1, 1, 2, 3, 5, 8, 13, 21]` 의 유한 시퀀스를 만들어낸다. Coroutine 을 이용하여 이렇게 저비용으로 쉽게 시퀀스를 구현해 낼 수 있다.
+
+그러한 시퀀스의 참된 지연을 보여주기위해서, `buildSequence()` 의 디버그용 출력을 확인해보자.
+```kotlin
+val lazySeq = buildSequence {
+    print("START ")
+    for (i in 1..5) {
+        yield(i)
+        print("STEP ")
+    }
+    print("END")
+}
+
+// Print the first three elements of the sequence
+lazySeq.take(3).forEach { print("$it ") }
+```
+위 코드를 실행하여 처음 세개의 항목만 출력하는지 확인하자. 수들은 `STEP` 이 중간에 계속적으로 나함께 나타난다. 이것은 로직의 흐름이 사실상 지연됨을 나타낸다. `1` 을 출력하기위해서 우리는 처음 `yield(i)` 까지만 실행했다 (`START` 호출 후에). 그리고 `2`를 출력하기 위해서 다음번 `yield(i)`까지 진행했다.(그 이전에 `STEP` 출력 후) `3`도 마찬가지다. 그리고 그 이후엔 `STEP`이 출력되지 않았다 (`END` 도 역시 미출력).
+이것은 우리가 해당 시퀀스에서 이후의 항목을 요청하지 않았기 때문이다.
+
+컬렉션이나 값의 시퀀스를 한번에 산출하기 위해서는 `yieldAll()` 함수를 사용할 수 있다.
+```kotlin
+val lazySeq = buildSequence {
+    yield(0)
+    yieldAll(1..10) 
+}
+
+lazySeq.forEach { print("$it ") }
+```
+
+`buildIterator()` 는 지연된 이터레이터를 반환한다는 점만 제외하면 `buildSequence()` 와 유사하게 동작한다.
+
+`buildSequence()` 에 넣을 수 있는 사용자 정의 값 산출 로직중 하나는 `SequenceBuilder` 클래스에 중단 확장 함수를 작성하는 것이다. (that bears the @RestrictsSuspension annotation described above)
+```kotlin
+suspend fun SequenceBuilder<Int>.yieldIfOdd(x: Int) {
+    if (x % 2 != 0) yield(x)
+}
+
+val lazySeq = buildSequence {
+    for (i in 1..10) yieldIfOdd(i)
+}
+```
+
+### kotlinx,coroutines의 다른 고수준 API 들
