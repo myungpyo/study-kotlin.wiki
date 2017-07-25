@@ -176,3 +176,16 @@ val lazySeq = buildSequence {
 ```
 
 ### kotlinx,coroutines의 다른 고수준 API 들
+코틀린 표준 라이브러리에서 Coroutine 과 관련된 Core API 들만 이용 가능하다. 이것은 대부분 사용될법한 Coroutine 기반의 라이브러리들인 Core primitives 와 인터페이스들로 구성된다.
+
+대부분의 Coroutine 기반의 애플리케이션 레벨 API 들은 별도의 분리된 라이브러리로 배포된다: kotlinx.coroutines.  
+이 라이브러리는 다음을 지원한다.
+- `kotlinx-coroutines-core`를 이용한 플랫폼에 의존적이지 않은 비동기 프로그래밍
+  - 이 모듈은 `select` 와 다른 편리한 원시 타입들을 지원하는 Go 에서와 같은 채널을 지원한다.
+  - 이 라이브러리에 대한 전체적인 가이드는 [여기](https://github.com/Kotlin/kotlinx.coroutines/blob/master/coroutines-guide.md)에서 확인 가능하다.
+- JDK8의 `CompletableFuture` 기반 API : `kotlinx-coroutines-jdk8`
+- JDK7 이상에서 Non-blocking IO(NIO) 기반의 API : 'kotlinx-coroutines-nio`
+- Swing 지원(`kotlinx-coroutines-swing`), JavaFx(`kotlinx-coroutines-javafx`)
+- RxJava 지원('kotlinx-coroutines-rx`)
+
+이 라이브러리들은 일반적인 태스크들을 쉽게 만들어주는 편의를 위한 API들과 Coroutine 기반의 라이브러리를 만드는 방법에 대한 End-To-End 예제들을 포함하고 있다.
