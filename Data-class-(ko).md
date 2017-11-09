@@ -1,7 +1,7 @@
 ## Data class
 [관련 작성 예제 보기](https://github.com/myungpyo/study-kotlin/blob/master/src/com/smp/kotlin/jvm/DataClasses.kt)
 
-우리는 단지 데이터 보관 용도로 클래스를 작성하곤 한다. 이런 타입의 클래스에서 데이터를 다루기 위한 표준적인 기능들은 기계적으로 추론될 수 잇다. Kotlin 에서는 이런 클래스를 **data class** 라고 부르며 `data` 라고 표기한다.
+우리는 단지 데이터 보관 용도로 클래스를 작성하곤 한다. 이런 타입의 클래스에서 데이터를 다루기 위한 표준적인 기능들은 기계적으로 추론될 수 있다. Kotlin 에서는 이런 클래스를 **data class** 라고 부르며 `data` 라고 표기한다.
 ```kotlin
 data class User(val name: String, val age: Int)
 ```
