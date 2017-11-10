@@ -117,7 +117,7 @@ class MyClass {
     }
 }
 ```
-컴패니언 오브젝트는 단순히 클래이명을 이용하여 호출될 수 있다.
+컴패니언 오브젝트는 단순히 클래스명을 이용하여 호출될 수 있다.
 ```kotlin
 val instance = MyClass.create()
 ```
