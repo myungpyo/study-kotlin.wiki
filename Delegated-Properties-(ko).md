@@ -14,8 +14,7 @@ class Example {
 }
 ```
 위임 프로퍼티 구문은 val/var <property name>: <Type> by <expression> 이다. by 뒤에 식이 _대리 객체
-(delegate)_이며, 프로퍼티에 대한 get() 과 set() 을 대리 객체의 getValue() 와 setValue() 메서드로 위임한다. 프로퍼
-티 대리 객체는 인터페이스를 아무렇게나 구현하면 안 되고, getValue() 함수를 (그리고 var의 경우 setValue() 함수를) 제
+(delegate)_이며, 프로퍼티에 대한 get() 과 set() 을 대리 객체의 getValue() 와 setValue() 메서드로 위임한다. 프로퍼티 대리 객체는 인터페이스를 아무렇게나 구현하면 안 되고, getValue() 함수를 (그리고 var의 경우 setValue() 함수를) 제
 공해야 한다. 다음 예를 보자:
 ```kotlin
 class Delegate {
