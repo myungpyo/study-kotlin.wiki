@@ -22,7 +22,7 @@ Sample().foo() // create instance of class Sample and call foo
 함수는 다음의 경우에 infix notation 을 이용하여 호출 될 수 있다.
 - 멤버 함수이거나 확장 함수일 경우
 - 파라미터를 1개만 갖는 경우
-- `infox` 키워드로 표시된 경우
+- `infix` 키워드로 표시된 경우
 ```kotlin
 // Define extension to Int
 infix fun Int.shl(x: Int): Int {
