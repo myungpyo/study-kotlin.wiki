@@ -73,4 +73,20 @@ val (_, status) = getResult()
 map.mapValues { entry -> "${entry.value}!" }
 map.mapValues { (key, value) -> "$value!" }
 ```
- 
+두개의 파라미터를 단순히 정의하는 것과 Pair 를 destructuring 하는 것에는 차이가 있음을 알아두자:
+```kotlin
+{ a -> ... } // one parameter
+{ a, b -> ... } // two parameters
+{ (a, b) -> ... } // a destructured pair
+{ (a, b), c -> ... } // a destructured pair and another parameter
+```
+만약 destructured 된 파라미터의 컴포넌트가 사용되지 않을 경우, 어렵게 그 이름을 생객해낼 필요 없이 언더바로 바꿀 수 있다.
+```kotlin
+map.mapValues { (_, value) -> "$value!" }
+```
+여러분은 전체 destructured 된 파라미터 타입을 명시하거나 특정 파라미터를 위해 별개로 명시할 수도 있다.
+```kotlin
+map.mapValues { (_, value): Map.Entry<Int, String> -> "$value!" }
+
+map.mapValues { (_, value: String) -> "$value!" }
+```
