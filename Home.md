@@ -46,10 +46,10 @@ Summarize Kotlin official guide
   - [코루틴](https://github.com/myungpyo/study-kotlin/wiki/Coroutines-(ko))
  ([Official](https://kotlinlang.org/docs/reference/coroutines.html))
 - 그 외
-  - [Destructuring Declarations]()
+  - [Destructuring Declarations](https://github.com/myungpyo/study-kotlin/wiki/Destructuring-Declarations---(ko))
  ([Official](http://kotlinlang.org/docs/reference/multi-declarations.html))
   - [Collections]()
- ([Official]())
+ ([Official](http://kotlinlang.org/docs/reference/collections.html))
   - [Ranges]()
  ([Official]())
   - [타입 체크와 변환]()
