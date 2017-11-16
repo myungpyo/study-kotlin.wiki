@@ -50,30 +50,30 @@ Summarize Kotlin official guide
  ([Official](http://kotlinlang.org/docs/reference/multi-declarations.html))
   - [Collections](https://github.com/myungpyo/study-kotlin/wiki/Collections-(ko))
  ([Official](http://kotlinlang.org/docs/reference/collections.html))
-  - [Ranges](https://github.com/myungpyo/study-kotlin/wiki/Ranges-(ko))
- ([Official](http://kotlinlang.org/docs/reference/ranges.html))
-  - [타입 체크와 변환](https://github.com/myungpyo/study-kotlin/wiki/Type-Checks-and-Casts-(ko))
- ([Official](http://kotlinlang.org/docs/reference/typecasts.html))
-  - [This 표현](https://github.com/myungpyo/study-kotlin/wiki/This-expressions-(ko))
- ([Official](http://kotlinlang.org/docs/reference/this-expressions.html))
-  - [동일성](https://github.com/myungpyo/study-kotlin/wiki/Equality-(ko))
- ([Official](http://kotlinlang.org/docs/reference/equality.html))
-  - [연산자 오버로딩](https://github.com/myungpyo/study-kotlin/wiki/Operator-overloading-(ko))
- ([Official](http://kotlinlang.org/docs/reference/operator-overloading.html))
-  - [Null 안전성](https://github.com/myungpyo/study-kotlin/wiki/Null-Safety-(ko))
- ([Official](http://kotlinlang.org/docs/reference/null-safety.html))
-  - [예외](https://github.com/myungpyo/study-kotlin/wiki/Exceptions-(ko))
- ([Official](http://kotlinlang.org/docs/reference/exceptions.html))
-  - [어노테이션](https://github.com/myungpyo/study-kotlin/wiki/Annotations-(ko))
- ([Official](http://kotlinlang.org/docs/reference/annotations.html))
-  - [리플렉션](https://github.com/myungpyo/study-kotlin/wiki/Reflection-(ko))
- ([Official](http://kotlinlang.org/docs/reference/reflection.html))
-  - [타입에 안전한 빌더](https://github.com/myungpyo/study-kotlin/wiki/Type-Safe-Builders-(ko))
- ([Official](http://kotlinlang.org/docs/reference/type-safe-builders.html))
-  - [타입 별칭](https://github.com/myungpyo/study-kotlin/wiki/Type-Aliases-(ko))
- ([Official](http://kotlinlang.org/docs/reference/type-aliases.html))
+  - ~~[Ranges](https://github.com/myungpyo/study-kotlin/wiki/Ranges-(ko))
+ ([Official](http://kotlinlang.org/docs/reference/ranges.html))~~
+  - ~~[타입 체크와 변환](https://github.com/myungpyo/study-kotlin/wiki/Type-Checks-and-Casts-(ko))
+ ([Official](http://kotlinlang.org/docs/reference/typecasts.html))~~
+  - ~~[This 표현](https://github.com/myungpyo/study-kotlin/wiki/This-expressions-(ko))
+ ([Official](http://kotlinlang.org/docs/reference/this-expressions.html))~~
+  - ~~[동일성](https://github.com/myungpyo/study-kotlin/wiki/Equality-(ko))
+ ([Official](http://kotlinlang.org/docs/reference/equality.html))~~
+  - ~~[연산자 오버로딩](https://github.com/myungpyo/study-kotlin/wiki/Operator-overloading-(ko))
+ ([Official](http://kotlinlang.org/docs/reference/operator-overloading.html))~~
+  - ~~[Null 안전성](https://github.com/myungpyo/study-kotlin/wiki/Null-Safety-(ko))
+ ([Official](http://kotlinlang.org/docs/reference/null-safety.html))~~
+  - ~~[예외](https://github.com/myungpyo/study-kotlin/wiki/Exceptions-(ko))
+ ([Official](http://kotlinlang.org/docs/reference/exceptions.html))~~
+  - ~~[어노테이션](https://github.com/myungpyo/study-kotlin/wiki/Annotations-(ko))
+ ([Official](http://kotlinlang.org/docs/reference/annotations.html))~~
+  - ~~[리플렉션](https://github.com/myungpyo/study-kotlin/wiki/Reflection-(ko))
+ ([Official](http://kotlinlang.org/docs/reference/reflection.html))~~
+  - ~~[타입에 안전한 빌더](https://github.com/myungpyo/study-kotlin/wiki/Type-Safe-Builders-(ko))
+ ([Official](http://kotlinlang.org/docs/reference/type-safe-builders.html))~~
+  - ~~[타입 별칭](https://github.com/myungpyo/study-kotlin/wiki/Type-Aliases-(ko))
+ ([Official](http://kotlinlang.org/docs/reference/type-aliases.html))~~
 - Java Interop
-  - [Kotlin 에서 Java 호출](https://github.com/myungpyo/study-kotlin/wiki/Calling-Java-from-Kotlin-(ko))
- ([Official](http://kotlinlang.org/docs/reference/java-interop.html))
-  - [Java 에서 Kotlin 호출](https://github.com/myungpyo/study-kotlin/wiki/Calling-Kotlin-from-Java-(ko))
- ([Official](http://kotlinlang.org/docs/reference/java-to-kotlin-interop.html))
+  - ~~[Kotlin 에서 Java 호출](https://github.com/myungpyo/study-kotlin/wiki/Calling-Java-from-Kotlin-(ko))
+ ([Official](http://kotlinlang.org/docs/reference/java-interop.html))~~
+  - ~~[Java 에서 Kotlin 호출](https://github.com/myungpyo/study-kotlin/wiki/Calling-Kotlin-from-Java-(ko))
+ ([Official](http://kotlinlang.org/docs/reference/java-to-kotlin-interop.html))~~
