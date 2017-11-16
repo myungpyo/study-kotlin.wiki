@@ -51,3 +51,60 @@ IntProgression.fromClosedRange(start, end, step)
 progression의 `last` 항목은 양의 `step`에서는 `end` 값보다 크지 않은 최대값을, 음의 `step`에서는 `end` 값보다 작지 않은 값을 찾기위해 계산된다. (`last - first) % step == 0`).
 
 ### 유틸리티 함수들
+rangeTo()  
+내장 타입들의 `rangeTo()` 연산자들은 단순히 `*Range` 클래스들의 생성자를 호출한다.
+```kotlin
+class Int {
+    //...
+    operator fun rangeTo(other: Long): LongRange = LongRange(this, other)
+    //...
+    operator fun rangeTo(other: Int): IntRange = IntRange(this, other)
+    //...
+}
+```
+부동소수점 수들(`Double`, `Float`)은 그들의 `rangeTo` 연산자를 정의하지 않으며 제네릭 `Comparable` 타입을 위해 제공되는 것이 대신 사용된다.
+```kotlin
+public operator fun <T: Comparable<T>> T.rangeTo(that: T): ClosedRange<T>
+```
+이 함수에서 반환된 범위는 순회를 위해 이용될 수 없다.
+
+downTo()  
+`downTo()` 확장 함수는 임의의 내장타입의 Pair 를 위해 정의되며, 다음에 두가지 예를 보이고 있다.
+```kotlin
+fun Long.downTo(other: Int): LongProgression {
+    return LongProgression.fromClosedRange(this, other.toLong(), -1L)
+}
+
+fun Byte.downTo(other: Int): IntProgression {
+    return IntProgression.fromClosedRange(this.toInt(), other, -1)
+}
+```
+
+reversed()  
+`reversed()` 확장 함수들은 각각의 `*Progression` 클래스들에서 정의되며, 이들 모두는 역방향 Progression 을 반환한다.
+``kotlin
+fun IntProgression.reversed(): IntProgression {
+    return IntProgression.fromClosedRange(last, first, -step)
+}
+```
+
+step()  
+`step()` 확장 함수들은 *Progression` 클래스들에서 정의되며, 이들 모두는 함수 파라미터로 변경된 `step` 값을 갖는 progression 들을 반환한다. step 값은 항상 양의 값이어야 하므로 이 함수는 그 순회 방향을 절대 바꾸지 않는다.
+```kotlin
+fun IntProgression.step(step: Int): IntProgression {
+    if (step <= 0) throw IllegalArgumentException("Step must be positive, was: $step")
+    return IntProgression.fromClosedRange(first, last, if (this.step > 0) step else -step)
+}
+
+fun CharProgression.step(step: Int): CharProgression {
+    if (step <= 0) throw IllegalArgumentException("Step must be positive, was: $step")
+    return CharProgression.fromClosedRange(first, last, if (this.step > 0) step else -step)
+}
+```
+
+반환된 progression 은 `last` 값이 invariant `(last - first) % step == 0` 을 보존하기 위해 원본 progression 의 `last` 값과 달라질 수 있음을 알아두자.
+```kotlin
+(1..12 step 2).last == 11  // progression with values [1, 3, 5, 7, 9, 11]
+(1..12 step 3).last == 10  // progression with values [1, 4, 7, 10]
+(1..12 step 4).last == 9   // progression with values [1, 5, 9]
+```
