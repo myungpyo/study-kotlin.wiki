@@ -47,7 +47,7 @@ Summarize Kotlin official guide
  ([Official](https://kotlinlang.org/docs/reference/coroutines.html))
 - 그 외
   - [Destructuring Declarations]()
- ([Official]())
+ ([Official](http://kotlinlang.org/docs/reference/multi-declarations.html))
   - [Collections]()
  ([Official]())
   - [Ranges]()
