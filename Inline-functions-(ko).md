@@ -81,7 +81,7 @@ inline fun f(crossinline body: () -> Unit) {
     // ...
 }
 ```
-인라인된 람다에서 break와 continue는 아직 사용할 수 없는데, 앞으로 지원할 계횏이다
+인라인된 람다에서 break와 continue는 아직 사용할 수 없는데, 앞으로 지원할 계획이다
 
 ### Reified 타입 파라미터
 때때로 파라미터로 전달한 타입에 접근해야 할 때가 있다.
