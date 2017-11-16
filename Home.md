@@ -52,8 +52,8 @@ Summarize Kotlin official guide
  ([Official](http://kotlinlang.org/docs/reference/collections.html))
   - [Ranges](https://github.com/myungpyo/study-kotlin/wiki/Ranges-(ko))
  ([Official](http://kotlinlang.org/docs/reference/ranges.html))
-  - ~~[타입 체크와 변환](https://github.com/myungpyo/study-kotlin/wiki/Type-Checks-and-Casts-(ko))
- ([Official](http://kotlinlang.org/docs/reference/typecasts.html))~~
+  - [타입 체크와 변환](https://github.com/myungpyo/study-kotlin/wiki/Type-Checks-and-Casts-(ko))
+ ([Official](http://kotlinlang.org/docs/reference/typecasts.html))
   - ~~[This 표현](https://github.com/myungpyo/study-kotlin/wiki/This-expressions-(ko))
  ([Official](http://kotlinlang.org/docs/reference/this-expressions.html))~~
   - ~~[동일성](https://github.com/myungpyo/study-kotlin/wiki/Equality-(ko))
