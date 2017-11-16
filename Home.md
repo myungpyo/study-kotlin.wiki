@@ -50,8 +50,8 @@ Summarize Kotlin official guide
  ([Official](http://kotlinlang.org/docs/reference/multi-declarations.html))
   - [Collections](https://github.com/myungpyo/study-kotlin/wiki/Collections-(ko))
  ([Official](http://kotlinlang.org/docs/reference/collections.html))
-  - ~~[Ranges](https://github.com/myungpyo/study-kotlin/wiki/Ranges-(ko))
- ([Official](http://kotlinlang.org/docs/reference/ranges.html))~~
+  - [Ranges](https://github.com/myungpyo/study-kotlin/wiki/Ranges-(ko))
+ ([Official](http://kotlinlang.org/docs/reference/ranges.html))
   - ~~[타입 체크와 변환](https://github.com/myungpyo/study-kotlin/wiki/Type-Checks-and-Casts-(ko))
  ([Official](http://kotlinlang.org/docs/reference/typecasts.html))~~
   - ~~[This 표현](https://github.com/myungpyo/study-kotlin/wiki/This-expressions-(ko))
