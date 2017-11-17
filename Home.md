@@ -62,8 +62,8 @@ Summarize Kotlin official guide
  ([Official](http://kotlinlang.org/docs/reference/operator-overloading.html))
   - [Null 안전성](https://github.com/myungpyo/study-kotlin/wiki/Null-Safety-(ko))
  ([Official](http://kotlinlang.org/docs/reference/null-safety.html))
-  - ~~[예외](https://github.com/myungpyo/study-kotlin/wiki/Exceptions-(ko))
- ([Official](http://kotlinlang.org/docs/reference/exceptions.html))~~
+  - [예외](https://github.com/myungpyo/study-kotlin/wiki/Exceptions-(ko))
+ ([Official](http://kotlinlang.org/docs/reference/exceptions.html))
   - ~~[어노테이션](https://github.com/myungpyo/study-kotlin/wiki/Annotations-(ko))
  ([Official](http://kotlinlang.org/docs/reference/annotations.html))~~
   - ~~[리플렉션](https://github.com/myungpyo/study-kotlin/wiki/Reflection-(ko))
