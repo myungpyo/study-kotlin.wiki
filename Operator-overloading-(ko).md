@@ -58,6 +58,105 @@ println(-point)  // prints "(-10, -20)"
 ### Binary operations
 산술 연산자들
 
-| Expression | Translated to       |
-| ---------- | ------------------- |
-| a + b      | a.plus(b)           |
+| Expression | Translated to                   |
+| ---------- | ------------------------------- |
+| a + b      | a.plus(b)                       |
+| a - b      | a.minus(b)                      |
+| a * b      | a.times(b)                      |
+| a / b      | a.div(b)                        |
+| a % b      | a.rem(b), a.mod(b) (deprecated) |
+| a..b       | a.rangeTo(b)                    |
+
+이 테이블의 연산들에 대해서 컴파일러는 단순히 Expression 을 Translated to 컬럼의 표현식으로 바꾼다.
+
+Kotlin 1.1 부터 `rem` 연산자가 지원되는 것을 알아두자. Kotlin 1.0 에서 사용되는 `mod` 연산자는 Kotlin 1.1 에서 Deprecated 되었다.
+
+### 예제
+아래는 예로 든 Counter 클래스는 주어진 값으로 시작하고 오버로드 된 `+` 연산자를 사용하여 증가될 수 있다.
+```kotlin
+data class Counter(val dayIndex: Int) {
+    operator fun plus(increment: Int): Counter {
+        return Counter(dayIndex + increment)
+    }
+}
+```
+
+### 'In' 연산자
+
+| Expression | Translated to  |
+| ---------- | -------------- |
+| a in b     | b.contains(a)  |
+| a !in b    | !b.contains(a) |
+
+`in` 과 `!in` 에서 그 수행 절차는 동일하지만, 아규먼트의 순서는 역순이 된다.
+
+### 인덱스 접근 연산자
+
+| Expression           | Translated to           |
+| -------------------- | ----------------------- |
+| a[i]                 | a.get(i)                |
+| a[i, j]              | a.get(i, j)             |
+| a[i_1, ..., i_n]     | a.get(i_1, ..., i_n)    |
+| a[i] = b             | a.set(i, b)             |
+| a[i, j] = b          | a.set(i, j, b)          |
+| a[i_1, ..., i_n] = b | a.set(i_1, ..., i_n, b) |
+
+대괄호들은 적절한 개수의 아규먼트들과 `get` 과 `set` 호출로 변환된다.
+
+### Invoke operator
+
+| Expression          | Translated to           |
+| ------------------- | ----------------------- |
+| a()                 | a.invoke()              |
+| a(i)                | a.invoke(i)             |
+| a(i, j)             | a.invoke(i, j)          |
+| a(i_1, ..., i_n)    | a.invoke(i_1, ..., i_n) |
+
+괄호들은 적절한 개수의 아규먼트들과 `invoke` 의 호출로 변환된다.
+
+### Argumented assignments
+
+| Expression          | Translated to                               |
+| ------------------- | ------------------------------------------- |
+| a += b              | a.plusAssign(b)                             |
+| a -= b              | a.minusAssign(b)                            |
+| a *= b              | a.timesAssign(b)                            |
+| a /= b              | a.divAssign(b)                              |
+| a %= b              | a.remAssign(b), a.modAssign(b) (deprecated) |
+
+할당 연산들은 (`a += b` 같은) 컴파일러는 다음과 같은 단계를 수행한다.
+- 만약 우측 컬럼의 함수가 이용 가능하면
+  - 만약 그에 상응하는 binary function (`plus()` 가 `plusAssign()` 의 BF 에 해당) 역시 이동 가능하면, 에러 발생 (모호성)
+  - 반환 타입이 `Unit` 임을 확인하고 아닐 경우 에러 발생
+  - `a.plusAssign(b)` 코드 생성
+- 우측 컬럼의 함수가 이용 불가능하면, `a = a + b` 코드 생성 (이것은 타입 체크를 포함한다. `a + b` 의 타입은 반드시 `a` 의 서브타입이어야 함.
+
+(Kotlin 에서 할당은 표현식이 아니다.)
+
+### 동등 연산자와 비동등 연산자
+
+| Expression          | Translated to                   |
+| ------------------- | ------------------------------- |
+| a == b              | a?.equals(b) ?: (b === null)    |
+| a != b              | !(a?.equals(b) ?: (b === null)) |
+
+`===` 과 `!==` (동일 레퍼런스 체크) 는 오버로드 할 수 없고, 단지 그 확인을 위해 사용된다.
+
+`==` 연산은 특별하다. 이것은 `null` 을 고려한 복잡한 표현식으로 변환된다. `null == null` 은 항상 true 이며, null 이 아닌 `x`에 대해서 `x == null` 은 항상 false 이고 `x.equals()` 를 호출할 수 없다.
+
+### 비교 연산자들
+
+| Expression   | Translated to         |
+| ------------ | --------------------- |
+| a > b        | a.compareTo(b) > 0    |
+| a < b        | a.compareTo(b) < 0    |
+| a >= b       | a.compareTo(b) >= 0   |
+| a <= b       | a.compareTo(b) <= 0   |
+
+모든 비교문은 `Int` 를 반환하는 `compareTo` 로 변환된다.
+
+### 속성 위임 연산자들
+`provideDelegate`, `getValue` 그리고 `setValue` 연산자 함수들은 Delegated properties 를 참고하자.
+
+### 명명된 함수의 Infix 호출
+우리는 **infix function calls** 을 통해서 사용자 정의 infix 연산을 시험해 볼 수 있다.
