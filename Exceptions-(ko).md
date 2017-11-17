@@ -53,6 +53,26 @@ Bruce Eckel은 **Java 에 Checked Exception 이 필요한가?** 에서 다음과
 [The Trouble with Checked Exceptions](http://www.artima.com/intv/handcuffs.html) (Anders Hejlsberg)
 
 ### Nothing 타입
+Kotlin 에서 `throw` 는 표현식이다. 그러므로 여러분은 표현식으로써 사용 가능하며, 예를 들면 Elvis 표현의 한 부분으로써 사용 할 수 있다.
+```kotlin
+val s = person.name ?: throw IllegalArgumentException("Name required")
+```
+`throw` 표현식의 타입은 특수한 타입인 `Nothing` 이다. 이 타입은 값을 가지고 있지 않으며 절대 도달할 수 없는 코드 위치를 표시하기 위해 사용된다. 여러분의 코드에서 여러분은 절대 반환하지 않는 함수에서 `Nothing` 을 사용할 수 있다.
+```kotlin
+fun fail(message: String): Nothing {
+    throw IllegalArgumentException(message)
+}
+```
+여러분이 이 함수를 부르면 컴파일러는 이 호출 이후로 더이상 실행 흐름이 이어지지 않을 것을 알 것이다.
+```kotlin
+val s = person.name ?: fail("Name required")
+println(s)     // 's' is known to be initialized at this point
+```
+여러분이 이 타입을 만날 수 있는 다른 경우는 타입 추론이다. 이 타입의 Nullable 변형은 `Nothing?` 이며, 오직 하나의 가능한 값을 갖는데 그 값은 `null` 이다. 만약 여러분이 `null` 추론된 타입의 값의 초기값으로 `null` 을 사용하면, 구체적인 타입을 알기위한 더 자세한 정보가 없게되고, 컴파일러는 `Nothing?` 타입을 추론할 것이다.
+```kotlin
+val x = null           // 'x' has type `Nothing?`
+val l = listOf(null)   // 'l' has type `List<Nothing?>
+```
 
-
-
+### Java Interoperability
+Java interoperability section 의 예외 부분을 참고하자.
