@@ -58,8 +58,8 @@ Summarize Kotlin official guide
  ([Official](http://kotlinlang.org/docs/reference/this-expressions.html))
   - [동일성](https://github.com/myungpyo/study-kotlin/wiki/Equality-(ko))
  ([Official](http://kotlinlang.org/docs/reference/equality.html))
-  - ~~[연산자 오버로딩](https://github.com/myungpyo/study-kotlin/wiki/Operator-overloading-(ko))
- ([Official](http://kotlinlang.org/docs/reference/operator-overloading.html))~~
+  - [연산자 오버로딩](https://github.com/myungpyo/study-kotlin/wiki/Operator-overloading-(ko))
+ ([Official](http://kotlinlang.org/docs/reference/operator-overloading.html))
   - ~~[Null 안전성](https://github.com/myungpyo/study-kotlin/wiki/Null-Safety-(ko))
  ([Official](http://kotlinlang.org/docs/reference/null-safety.html))~~
   - ~~[예외](https://github.com/myungpyo/study-kotlin/wiki/Exceptions-(ko))
