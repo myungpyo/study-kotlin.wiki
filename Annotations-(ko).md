@@ -75,3 +75,128 @@ annotation class Ann(val arg1: KClass<*>, val arg2: KClass<out Any?>)
 ```
 
 ### Lambdas
+어노테이션은 Lambda 에서도 사용될 수 있다. 이때는 Lambda 가 생성하는 body 안의 `invoke()` 메서드에 적용될 것이다.
+이것은 동시성 제어를 위해 어노테이션을 사용하는 **Quasar** 같은 프레임워크에 유용하다.
+```kotlin
+annotation class Suspendable
+
+val f = @Suspendable { Fiber.sleep(10) }
+```
+
+### 어노테이션 Use-site Targets
+여러분이 속성이나 주 생성자 파라미터를 어노테이팅 할 때, Kotlin element 에 상응하는 다양한 Java element 들이 생성된며, 그러므로 생성 된 Java bytecode 에 어노테이션은 다양한 곳에 위치할 수 있다. 어노테이션이 어떤 방식으로 생성될 지 정확하게 기술하기 위해서는 다음 문법을 따르자.
+```kotlin
+class Example(@field:Ann val foo,    // annotate Java field
+              @get:Ann val bar,      // annotate Java getter
+              @param:Ann val quux)   // annotate Java constructor parameter
+``` 
+전체 파일을 어노테이트 하기 위해서도 동일한 문법이 사용된다. 이렇게 하기위해서는, 파일의 최상단에 패키지 기술문이나, 디폴트 패키지일 경우 모든 Import 문들 전에 `file` 타겟으로 어노테이션을 쓰면된다.
+```kotlin
+@file:JvmName("Foo")
+
+package org.jetbrains.demo
+```
+만약 여러분이 동일 타겟으로 다중 어노테이션을 갖는다면, 여러분은 타겟 후에 대괄호를 추가하고 대괄호 안에 필요한 모든 어노테이션을 기술함으로써 타겟을 반복하는 것을 피할 수 있다.
+```kotlin
+class Example {
+     @set:[Inject VisibleForTesting]
+     var collaborator: Collaborator
+}
+```
+지원되는 use-site 타겟 전체 리스트는 아래와 같다.
+- `file`;
+- 'property` (이 타겟의 어노테이션은 java 에서 보이지 않는다.)
+- `field`
+- `get` (속성 getter)
+- `set` (속성 setter)
+- `receiver` (확장 함수나 속성의 리시버 파라미터)
+- `param` (생성자 파라미터)
+- `setparam` (속성 setter 파라미터)
+- `delegate` (위임 속성을 위해 위임 인스턴스를 저장한 필드)
+
+확장 함수의 리시버 파라미터를 어노테이트 하기 위해서 다음 문법을 사용하자.
+```kotlin
+fun @receiver:Fancy String.myExtension() { }
+```
+만약 여러분이 use-site 타겟을 명시하지 않으면 타겟은 사용된 어노테이션의 `@Target`어노테이션에 따라 적용된다. 만약 적합한 타겟이 다수 있으면, 다음 리스트 순서에서 처음 적합한 것으로 결정된다.
+- `param`;
+- `property`;
+- `field`.
+
+### Java 어노테이션
+Java 어노테이션은 Kotlin 과 100% 호환된다.
+```kotlin
+import org.junit.Test
+import org.junit.Assert.*
+import org.junit.Rule
+import org.junit.rules.*
+
+class Tests {
+    // apply @Rule annotation to property getter
+    @get:Rule val tempFolder = TemporaryFolder()
+
+    @Test fun simple() {
+        val f = tempFolder.newFile()
+        assertEquals(42, getTheAnswer())
+    }
+}
+``` 
+Java 에서 작성된 어노테이션은 파라미터 순서가 명시되지 않기 때문에 여러분은 아규컨트를 전달하는 일반적인 함수 호출 문법을 사용할 수 없다. 대신, 여러분은 명명된 아규먼트 문법을 사용해야 한다.
+```java
+// Java
+public @interface Ann {
+    int intValue();
+    String stringValue();
+}
+```
+```kotlin
+// Kotlin
+@Ann(intValue = 1, stringValue = "abc") class C
+```
+Java 에서와 같이, 특별 케이스는 `value` 파라미터이다. 그 값은 명시적인 이름 없이 명명될 수 있다.
+```java
+// Java
+public @interface AnnWithValue {
+    String value();
+}
+```
+```kotlin
+// Kotlin
+@AnnWithValue("abc") class C
+```
+만약 Java 의 `value` 아규먼트가 배열 타입을 가지면, 그것은 Kotlin 에서 `vararg` 파라미터가 된다.
+```java
+// Java
+public @interface AnnWithArrayValue {
+    String[] value();
+}
+```
+```kotlin
+// Kotlin
+@AnnWithArrayValue("abc", "foo", "bar") class C
+```
+
+만약 다른 아규먼트가 배열 타입을 가지면, 여러분은 `arrayOf` 를 명시적으로 사용해야 한다.
+```java
+// Java
+public @interface AnnWithArrayMethod {
+    String[] names();
+}
+```
+```kotlin
+// Kotlin
+@AnnWithArrayMethod(names = arrayOf("abc", "foo", "bar")) class C
+```
+어노테이션 인스턴스의 값들은 kotlin 코드에서 속성으로 노출된다.
+```java
+// Java
+public @interface Ann {
+    int value();
+}
+```
+```kotlin
+// Kotlin
+fun foo(ann: Ann) {
+    val i = ann.value
+}
+```
