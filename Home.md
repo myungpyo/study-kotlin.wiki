@@ -64,8 +64,8 @@ Summarize Kotlin official guide
  ([Official](http://kotlinlang.org/docs/reference/null-safety.html))
   - [예외](https://github.com/myungpyo/study-kotlin/wiki/Exceptions-(ko))
  ([Official](http://kotlinlang.org/docs/reference/exceptions.html))
-  - ~~[어노테이션](https://github.com/myungpyo/study-kotlin/wiki/Annotations-(ko))
- ([Official](http://kotlinlang.org/docs/reference/annotations.html))~~
+  - [어노테이션](https://github.com/myungpyo/study-kotlin/wiki/Annotations-(ko))
+ ([Official](http://kotlinlang.org/docs/reference/annotations.html))
   - ~~[리플렉션](https://github.com/myungpyo/study-kotlin/wiki/Reflection-(ko))
  ([Official](http://kotlinlang.org/docs/reference/reflection.html))~~
   - ~~[타입에 안전한 빌더](https://github.com/myungpyo/study-kotlin/wiki/Type-Safe-Builders-(ko))
