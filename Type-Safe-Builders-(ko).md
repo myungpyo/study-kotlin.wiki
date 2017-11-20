@@ -53,4 +53,69 @@ html {
 ```
 `html` 은 사실 **lambda 표현식** 을 아규먼트로 취하는 함수이다. 이 함수는 다음과 같이 정의된다.
 ```kotlin
+fun html(init: HTML.() -> Unit): HTML {
+    val html = HTML()
+    html.init()
+    return html
+}
+```
+이 함수는 그 자체로 함수인 `init` 이라 명명된 하나의 파라미터를 취한다. 함수의 타입은 `HTML.() -> Unit` 이며 이는 리시버 타입과 함께 명시된 함수 타입니다. 즉, 우리는 `HTMl`(리시버) 타입 인스턴스를 함수로 전달해야 하며, 우리는 그 인스턴스의 멤버들을 함수 안에서 호출 할 수 있다. 리시버는 `this` 키워드를 통해 접근 가능하다.
+```kotlin
+html {
+    this.head { /* ... */ }
+    this.body { /* ... */ }
+}
+```
+(`head` 와 `body` 는 `HTML` 의 멤버 함수들이다.)
+
+여기서 **this** 는 일반적으로 생략될 수 있으며 우리는 이미 빌더와 아주 유사한 것을 얻게되었다.
+```kotlin
+html {
+    head { /* ... */ }
+    body { /* ... */ }
+}
+```
+그러면 이 호출은 무엇을 하는가? 위에 정의 된 `html` 함수의 바디를 살펴보자. 그것은 새로운 `HTML`인스턴스를 생성하며, 그러면 그것은 아규먼트로 전달 된 함수를 호출함으로써 그것을 초기화 한다.(우리 예제에서 이는 `HTML` 인스턴스의 `head` 와 `body` 를 호출하는 것과 같다.) 그리고 그것은 인스턴스를 반환한다. 이것이 정확히 빌더가 하는 일이다.
+
+`HTML` 클래스의 `head` 와 `body` 함수들은 `html` 에 유사하게 정의된다. 유일한 차이점은 그들은 감싸진 `HTML` 인스턴스에 그들의 생성된 인스턴스들을 `children` 컬렉션 형태로 추가 한다는 것이다.
+```kotlin
+fun head(init: Head.() -> Unit) : Head {
+    val head = Head()
+    head.init()
+    children.add(head)
+    return head
+}
+
+fun body(init: Body.() -> Unit) : Body {
+    val body = Body()
+    body.init()
+    children.add(body)
+    return body
+}
+```
+
+사실 이 두 함수들은 같은 일을 하므로, 우리는 일반화된 버전인 `initTag` 를 만들 수 있다.
+```kotlin
+protected fun <T : Element> initTag(tag: T, init: T.() -> Unit): T {
+    tag.init()
+    children.add(tag)
+    return tag
+}
+```
+이제 우리 함수들은 아주 간단해 졌다.
+```kotlin
+fun head(init: Head.() -> Unit) = initTag(Head(), init)
+
+fun body(init: Body.() -> Unit) = initTag(Body(), init)
+```
+그리고 우리는 `<head>` 와 `<body>` 태그를 만들기 위해 이것들을 사용할 수 있다.
+
+여기서 논의되어야 하는 또 한가지는 우리가 어떻게 태그 바디에 택스트를 추가할 수 있는가에 대한 것이다. 이 예제에서 우리는 다음과 같이 작성했다.
+```kotlin
+html {
+    head {
+        title {+"XML encoding with Kotlin"}
+    }
+    // ...
+}
 ```
