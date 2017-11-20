@@ -54,3 +54,118 @@ fun <A, B, C> compose(f: (B) -> C, g: (A) -> B): (A) -> C {
     return { x -> f(g(x)) }
 }
 ```
+위 함수는 전달 된 두 함수의 합성을 반환한다.: `compose(f, g) = (f(g(*)))`. 이제 여러분은 callable reference 에 그것을 적용할 수 있다.
+```kotlin
+fun length(s: String) = s.length
+
+val oddLength = compose(::isOdd, ::length)
+val strings = listOf("a", "ab", "abc")
+
+println(strings.filter(oddLength)) // Prints "[a, abc]"
+```
+
+### 속성 레퍼런스
+Kotlin 에서 first-class 오브젝트로써 속성에 접근하기 위해서 `::` 연산자 또한 사용할 수 있다.
+```kotlin
+val x = 1
+
+fun main(args: Array<String>) {
+    println(::x.get()) // prints "1"
+    println(::x.name)  // prints "x"
+}
+```
+`::x` 표현은 타입 `KProperty>Int>` 의 속성 오브젝트를 평가해서 `get()` 으로 그 값을 읽거나 `name` 속성으로 속성 이름을 가져올 수 있게 해준다. 더 자세한 정보를 위해서는 [KProperty class](http://kotlinlang.org/api/latest/jvm/stdlib/kotlin.reflect/-k-property/index.html) 문서를 참고하자.
+
+변경 가능한 속성 `var y = 1` 에서 `::y` 는 `set()` 메서드를 갖는 `KMutableProperty<Int>` 타입의 값을 반환한다.
+```kotlin
+var y = 1
+
+fun main(args: Array<String>) {
+    ::y.set(2)
+    println(y) // prints "2"
+}
+```
+
+파라미터가 없는 함수가 전달 될 수 있는 경우, 속성 참조가 사용될 수 있다.
+```kotlin
+val strs = listOf("a", "bc", "def")
+println(strs.map(String::length)) // prints [1, 2, 3]
+```
+
+클래스 멤버 속성에 접근하기 위해서 우린 클래스 명을 사용한다.
+```kotlin
+class A(val p: Int)
+
+fun main(args: Array<String>) {
+    val prop = A::p
+    println(prop.get(A(1))) // prints "1"
+}
+```
+
+확장 속성에 대해서는
+```kotlin
+val String.lastChar: Char
+    get() = this[length - 1]
+
+fun main(args: Array<String>) {
+    println(String::lastChar.get("abc")) // prints "c"
+}
+```
+
+### Java 리플렉션과 상호 운용
+Java 플랫폼에서 표준 라이브러리는 Java 리플렉션 오브젝트와 상호 매핑을 위한 리플렉션 클래스 확장을 포함한다. (`kotlin.reflect.jvm` 패키지 참조). 예를들어, Kotlin 속성을 위해서 getter 로 동작하는 backing field 나 Java method 를 찾을 때, 여러분은 아래와 같이 할 수 있다.
+```kotlin
+import kotlin.reflect.jvm.*
+ 
+class A(val p: Int)
+ 
+fun main(args: Array<String>) {
+    println(A::p.javaGetter) // prints "public final int A.getP()"
+    println(A::p.javaField)  // prints "private final int A.p"
+}
+```
+Java 클래스에 상응하는 kotlin 클래스를 얻기위해서는 `.kotlin` 확장 속성을 사용하라.
+```kotlin
+fun getKClass(o: Any): KClass<Any> = o.javaClass.kotlin
+```
+
+### 생성자 참조
+생성자들은 메서드나 속성과같이 참조될 수 있다. 그것들은 생성자와 동일한 파라미터를 취하거나 적절한 타입의 오브젝트를 반환하는 함수타입이 예상될 경우 언제든 사용할 수 잇다. 생성자들은 `::` 연산자를 사용하여 참조되며 클래스명을 붙인다. 다음과 같은 파라미터가 없고 반환 타입이 `Foo` 인 함수를 생각해보자.
+```kotlin
+class Foo
+
+fun function(factory: () -> Foo) {
+    val x: Foo = factory()
+}
+```
+`::Foo` 를 사용하여, 클래스 Foo 의 아규먼트 없는 생성자를 아래와같이 손쉽게 호출할 수 있다.
+```kotlin
+function(::Foo)
+```
+
+### Bound 함수와 속성 레퍼런스 (Kotlin 1.1 부터)
+여러분은 특정 오브젝트의 인스턴스 메서드를 나타낼 수 있다.
+```kotlin
+val numberRegex = "\\d+".toRegex()
+println(numberRegex.matches("29")) // prints "true"
+ 
+val isNumber = numberRegex::matches
+println(isNumber("29")) // prints "true"
+```
+`matches` 메서드를 직접 호출하는 것 대신에 우리는 그 레퍼런스를 저장할 수 있다. 그런 레퍼런스는 그 리시버에 연결된다. 이것은 직접 호출 되거나(위 예처럼) 함수타입 표현이 예상되는 부분에 사용될 수 있다.
+```kotlin
+val strings = listOf("abc", "124", "a70")
+println(strings.filter(numberRegex::matches)) // prints "[124]"
+```
+Bound 된 타입과 그에 상응하여 unbound 된 레퍼런스를 비교해보자. Bound 된 호출가능한 레퍼런스는 그것에 부착된 리시버를 가지며, 그렇기 때문에 리시버 타입은 더이상 파라미터가 아니다.
+```kotlin
+val isNumber: (CharSequence) -> Boolean = numberRegex::matches
+
+val matches: (Regex, CharSequence) -> Boolean = Regex::matches
+```
+
+속성 참조 또한 Bound 될 수 있다.
+```kotlin
+val prop = "abc"::length
+println(prop.get())   // prints "3"
+```
