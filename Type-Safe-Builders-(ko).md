@@ -143,4 +143,15 @@ html {
 
 이 문제를 해결하기 위해 Kotlin 1.1 부터 리시버 범위를 제어하기 위한 특수한 매커니즘이 소개되었다.
 
-컴파일러가 범위를 제어하게 하기 위해서 우리는 
+컴파일러가 범위를 제어하게 하기 위해서 우리는 DSL 내에 동일 marker 어노테이션 사용되는 모든 리시버 타입에 어노테이트해야한다. 예를들어, HTML 빌더에서 우리는 `@HTMLTagMarker` 어노테이션을 정의한다.
+```kotlin
+@DslMarker
+annotation class HtmlTagMarker
+```
+`@DSLMarker` 어노테이션이 붙어있는 어노테이션 클래스는 DSL marker 라고 불린다.
+
+우리 DSL에서 모든 태그 클래스들은 동일한 수퍼 클래스는 `Tag` 를 상속한다. 이것은 수퍼클래스에만 `@HtmlTagMarker` 로 어노테이팅하는 것으로 충분하며 그 후에는 Kotlin 컴파일러가 모든 하위 클래스가 어노테이팅 된 것으로 취급하게 된다.
+```kotlin
+@HtmlTagMarker
+abstract class Tag(val name: String) { ... }
+```
