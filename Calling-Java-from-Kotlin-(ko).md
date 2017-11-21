@@ -87,3 +87,204 @@ nullability 어노테이션을 갖는 Java 타입들은 플랫폼 타입으로 �
 
 ### JSR-305
 **JSR-305** 에 정의 된 **@Nonnull** 어노테이션은 Java 타입들의 nullability 를 나타내기 위해 지원된다.
+
+만약 `@Nonnull(when == ...)` 값이 `When.ALWAYS` 이면 어노테이팅 된 타입은 non-null 로 다루어진다. `When.MAYBE` 와 `When.NEVER` 는 nullable 타입을 나타내고 `When.UNKNOWN` 은 타입을 플랫폼 타입으로 강제한다.
+
+라이브러리는 JSR-305 어노테이션들로 컴파일될 수 있지만, `jsr305.jar` 같은 라이브러리를 사용하여 라이브러리 사용자의 컴파일타임 의존성으로써 annotation artifact 를 만들 필요는 없다. Kotlin 컴파일러는 클래스패스에 어노테이션이 없어도 JSR-305 어노테이션들을 읽을 수 있다.
+
+Kotlin 1.1.50 부터 [custom nullability qualifiers (KEEP-79)](https://github.com/Kotlin/KEEP/blob/41091f1cc7045142181d8c89645059f4a15cc91a/proposals/jsr-305-custom-nullability-qualifiers.md) 역시 지원된다. (아래 참고)
+
+### 타입 할당자 별칭 (Kotlin 1.1.50 부터)
+만약 어노테이션 타입이 **@TypeQualifierNickname` 과 JSR-305 `@Nonnull` (혹은 그것의 다른 별칭인 `@CheckForNull` 같은) 두가지로 어노테이팅 되면 어노테이션 타입은 그 자체로 정확한 nullability 를 가져오기 위해 사용되며, nullability 어노테이션과 동일한 의미를 갖는다.
+```java
+@TypeQualifierNickname
+@Nonnull(when = When.ALWAYS)
+@Retention(RetentionPolicy.RUNTIME)
+public @interface MyNonnull {
+}
+
+@TypeQualifierNickname
+@CheckForNull // a nickname to another type qualifier nickname
+@Retention(RetentionPolicy.RUNTIME)
+public @interface MyNullable {
+}
+
+interface A {
+    @MyNullable String foo(@MyNonnull String x); // seen as `fun foo(x: String): String?`
+    String bar(List<@MyNonnull String> x);       // seen as `fun bar(x: List<String>!): String!`
+}
+```
+
+### 타입 할장자 기본 (Kotlin 1.1.50 부터)
+**@TypeQualifierDefault` 는 적용될 때 어노테이팅 된 요소의 범위 안에서의 기본 nullability 를 정의하는 어노테이션에 사용된다.
+
+그러한 어노테이션 타입은 그 자체적으로 `@Nonnull` (혹은 그 별칭)과 `@TypeQualifierDefault(...)` 두가지로 어노테이팅 되고 하나 이상의 `ElementType` 값들을 가져야 한다.
+- `ElementType.METHOD` : 메서드의 반환 타입
+- `ElementType.PARAMETER` : 값 파라미터
+- `ElementType.FIELD` : 필드
+- `ElementType.TYPE_USE` : (1.1.60 부터) 타입 아규먼트, 상위 타입 파라미터, 와일드카드 타입을 포함한 어떠한 타입 이라도.
+
+타입 그자체적으로 nullability 어노테이션을 갖지 않으면 기본 nullability 가 사용되며 기본은 `ElementType` 과 일치하는 가장 안쪽의 기반 어노테이션을 따른다.
+```java
+@Nonnull
+@TypeQualifierDefault({ElementType.METHOD, ElementType.PARAMETER})
+public @interface NonNullApi {
+}
+
+@Nonnull(when = When.MAYBE)
+@TypeQualifierDefault({ElementType.METHOD, ElementType.PARAMETER, ElementType.TYPE_USE})
+public @interface NullableApi {
+}
+
+@NullableApi
+interface A {
+    String foo(String x); // fun foo(x: String?): String?
+ 
+    @NotNullApi // overriding default from the interface
+    String bar(String x, @Nullable String y); // fun bar(x: String, y: String?): String 
+    
+    // The List<String> type argument is seen as nullable because of `@NullableApi`
+    // having the `TYPE_USE` element type: 
+    String baz(List<String> x); // fun baz(List<String?>?): String?
+
+    // The type of `x` parameter remains platform because there's explicit UNKNOWN-marked
+    // nullability annotation:
+    String qux(@Nonnull(when = When.UNKNOWN) String x); // fun baz(x: String!): String?
+}
+```
+
+패키지 레벨의 기본 nullability 또한 지원된다.
+```java
+// FILE: test/package-info.java
+@NonNullApi // declaring all types in package 'test' as non-nullable by default
+package test;
+```
+
+### @UnderMigration 어노테이션 (Kotlin 1.1.60 부터)
+`@UnderMigration` 어노테이션 (별도 아티펙트인 `kotlin-annotations-jvm` 에서 제공)은 라이브러리 유지보수를 수행하는 사람에게 nullability 타입 할당자들의 전환 상태를 명시할 수 있게 해준다.
+
+`@UnderMigration(statue=...)` 의 상태값은 컴파일러가 Kotlin 에서 부적절하게 사용된 어노테이팅 된 타입을 어떻게 처리할지 명시한다. (`@MyNullable` 로 어노테이팅된 타입 값은 non-null)
+- `MigrationStatus.STRICT` 는 어노테이션이 기본 nullability 어노테이션으로 동작하게 한다. 즉, 부적절한 사용에 대해서 에러를 전달한다.
+- `MigrationStatus.WARN` 은 부적절한 사용은 컴파일 에러 대신 경고로 표시된다.
+- `MigrationStatus.IGNORE` 는 컴파일러가 nullability 어노테이션을 완전히 무시하도록 만든다.
+
+라이브러리 관리자는 `@UnderMigration` 상태를 **타입 할당자 별칭** 과 **타입 할당자 기본** 두곳에 모두 추가할 수 있다.
+```kotlin
+@Nonnull(when = When.ALWAYS)
+@TypeQualifierDefault({ElementType.METHOD, ElementType.PARAMETER})
+@UnderMigration(status = MigrationStatus.WARN)
+public @interface NonNullApi {
+}
+
+// The types in the class are non-null, but only warnings are reported
+// because `@NonNullApi` is annotated `@UnderMigration(status = MigrationStatus.WARN)`
+@NonNullApi 
+public class Test {}
+```
+nullability 어노테이션의 마이그레이션 상테는 타입 할당자 별칭에 의해 상속되지 않지만 기본 타입 할당자의 사용처에 적용된다.
+만약 기본 타입 할당자가 타입 할당자 별칭을 사용하고 둘 다 `@UnderMigration` 이면, 기본 타입 할당자의 상태가 사용된다.
+
+### 컴파일러 설정
+JSR-305 체크는 `-Xjsr305` 컴파일 플래그와 아래 옵션 (혹은 그 조합)들을 추가함으로써 설정할 수 있다.
+- `-Xjsr305={strict|warn|ignore}` 는 `@UnderMigration` 어노테이션이 없는 경우 동작을 지정하기 위해 사용된다. `@TypeQualifierDefault` 같은 사용자 정의 할당자들은 이미 잘 알려진 많은 라이브러리들 사이에 퍼져 있고 사용자들은 아마도 JSR-305 를 지원하는 Kotlin 버전으로 업데이트 시 별탈업이 마이그레이션이 이루어질 필요가 있을 것이다. Kotlin 1.1.60 부터 이 플래그는 `@UnderMigration` 어노테이션이 없을 경우에만 적용된다.
+- `-Xjsr305=under-migration:{strict|warn|ignore}` (1.1.60 부터)는 `@UnderMigration` 동작을 오버라이드하기 위해 사용된다. 사용자는 라이브러리의 마이그레이션 상태에 다른 관점을 가지고 있을 수 있다. 그들은 공식적인 마이그레이션 상태가 `WARN` 라고 하더라도 에러를 원할 수 있다. 혹은 그 반대를 원할 수도 있다. 그들은 마이그레이션을 완료할 때까지 에러 리포팅을 잠시 미루고 싶을 수 있다.
+- `-Xjsr305=@<fq.name>:{strict|warn|ignore}` (1.1.60 부터) 는 어노테이션의 클래스 전체 이름(fully qualified class name)인 `<fq.name>` 에 해당하는 단일 어노테이션의 동작 방식을 오버라이드 하기 위해 사용된다. 서로 다른 어노테이션을 위해 여러번 사용될 수 있다. 이것은 특정 라이브러리의 마이그레이션 상태를 관리하기 위해서 유용하다.
+
+`strict`, `warn`, `ignore` 는 `MigrationStatus` 에서와 동일한 의미를 갖는다.
+
+예를들어,  `-Xjsr305=ignore -Xjsr305=under-migration:ignore -Xjsr305=@org.library.MyNullable:warn` 를 컴파일러 아규먼트로 추가하면 컴파일러는 `@org.library.MyNullable` 로 어노테이팅 된 타입의 잘못된 사용에 대해서는 경고를 발생시키고, 나머지 모든 JSR-305 어노테이션들은 무시한다.
+
+Kotlin 버전 1.1.50+/1.2 버전에서 기본 동작은 `-Xjsr305=warn` 과 같다. `strict` 값은 실험적인 단계인 것으로 생각하는게 좋다. (더 많은 체크들이 향후 추가될 수 있음)
+
+### Mapped types
+Kotlin 은 몇몇 Java 타입들을 특수하게 취급한다. 그러한 타입들은 Java 에서와 마찬가지로 그대로 로드되는 것이 아니라 그에 상응하는 Kotlin 타입으로 로드된다. 매핑은 캄파일 타임에 발생하는 부분이며, 런타임 표현은 그대로 남아 있는다. Java 의 원시 타입들은 그에 상응하는 Kotlin 타입들로 매핑된다. (플랫폼 타입들을 생각하자)
+
+|Java type   |Kotlin type        |
+|------------|-------------------|
+|byte        |kotlin.Byte        |
+|short       |kotlin.Short       |
+|int         |kotlin.Int         |
+|long        |kotlin.Long        |
+|char        |kotlin.Char        |
+|float       |kotlin.Float       |
+|double      |kotlin.Double      |
+|boolean     |kotlin.Boolean     |
+
+몇몇 원시타입이 아닌 빌트인 클래스들도 매핑된다.
+
+|Java type             |Kotlin type         |
+|----------------------|--------------------|
+|java.lang.Object      |kotlin.Any!         |
+|java.lang.Cloneable   |kotlin.Cloneable!   |
+|java.lang.Comparable  |kotlin.Comparable!  |
+|java.lang.Enum        |kotlin.Enum!        |
+|java.lang.Annotation  |kotlin.Annotation!  |
+|java.lang.Deprecated  |kotlin.Deprecated!  |
+|java.lang.CharSequence|kotlin.CharSequence!|
+|java.lang.String      |kotlin.String!      |
+|java.lang.Number      |kotlin.Number!      |
+|java.lang.Throwable   |kotlin.Throwable!   |
+
+Java 의 박싱된 원시타입은 Kotlin 의 nullable 타입으로 매핑된다.
+
+|Java type             |Kotlin type         |
+|----------------------|--------------------|
+|java.lang.Byte        |kotlin.Byte?        |
+|java.lang.Short       |kotlin.Short?       |
+|java.lang.Integer     |kotlin.Int?         |
+|java.lang.Long        |kotlin.Long?        |
+|java.lang.Character   |kotlin.Char?        |
+|java.lang.Float       |kotlin.Float?       |
+|java.lang.Double      |kotlin.Double?      |
+|java.lang.Boolean     |kotlin.Boolean?     |
+
+타입 파라미터로 사용된 박싱된 원시타입은 플랫폼 타입으로 매핑된다는 것을 기억하자. 예를들어 `List<java.lang.Integer>` 는 Kotlin 에서 `List<Int!>` 이 된다. 
+
+컬렉션 타입들은 Kotlin 에서 읽기 전용이거나 변경 가능하다. 그러므로 Java 의 컬렉션들은 다음과 같이 매핑된다. (아래 테이블의 모든 Kotlin 타입들은 `kotlin.collections` 패키지에 존재한다.)
+
+|Java type       |Kotlin read-only type  |Kotlin mutable type  |Loaded platform type |
+|----------------|-----------------------|---------------------|---------------------|
+|Iterator<T>     |Iterator<T>            |MutableIterator<T>   |(Mutable)Iterator<T>!|
+|Iterable<T>     |Iterable<T>            |MutableIterable<T>   |(Mutable)Iterable<T>!|
+|Collection<T>   |Collection<T>          |MutableCollection<T> |(Mutable)Collection<T>!|
+|Set<T>	Set<T>   |MutableSet<T>          |(Mutable)Set<T>!     |
+|List<T>         |List<T>                |MutableList<T>       |(Mutable)List<T>!|
+|ListIterator<T> |ListIterator<T>        |MutableListIterator<T>|(Mutable)ListIterator<T>!|
+|Map<K, V>       |Map<K, V>              |MutableMap<K, V>      |(Mutable)Map<K, V>!|
+|Map.Entry<K, V> |Map.Entry<K, V>        |MutableMap.MutableEntry<K,V> |(Mutable)Map.(Mutable)Entry<K, V>!|
+
+Java 의 배열은 아래와 같이 매핑된다.
+|Java type  |Kotlin type                |
+|-----------|---------------------------|
+|int[]      |kotlin.IntArray!           |
+|String[]   |kotlin.Array<(out) String>!|
+
+### Kotlin 에서 자바 제네릭
+Kotlin 의 제네릭은 Java 의 제네릭과 조금 다르다. (제네릭 파트 참고) Java 타입을 Kotlin 으로 가져올 떄 우리는 몇몇 변환을 수행한다.
+- Java 의 와일드카드는 프로젝션으로 변환된다.
+  -`Foo<? extends Bar>` 는 `Foo<out Bar!>!`
+  -`Foo<? super Bar>` 는 `Foo<in Bar!>!`
+- Java 의 Raw 타입들은 스타 프로젝션으로 변환된다.
+  - `List` 는 `List<*>!` (List<out Any?>!).
+
+Java 것과 같이 Kotlin 의 제네릭들은 런타임에 정보를 가지고 있지 않다. 오브젝트들은 실제 타입 아규먼트에 대한 정보를 생성자로 전달하지 않는다. 예를들어 `ArrayList<Integer>()` 는 `ArrayList<Character>()` 와 구분할 수 없다. 이러한 점은 제네릭이 관련되면 **is** 체크를 수행할 수 없게 만든다. Kotlin 은 오직 스타 프로젝션 된 제네릭 타입에만 **is** 체크를 허용한다.
+```kotlin
+if (a is List<Int>) // Error: cannot check if it is really a List of Ints
+// but
+if (a is List<*>) // OK: no guarantees about the contents of the list
+```
+
+### Java 배열
+Kotlin 에서 배열은 Java와 달리 무공변이다. 이것은 Kotlin 은 우리가 `Array<String>` 을 `Array<Any>` 에 할당하게 해주지 않으며 이것은 실행시간의 오류를 방지해준다. 서브클래스의 배열을 Kotlin 메서드의 수퍼클래스의 배열에 전달하는 것 또한 금지되어 있다. 하지만 Java 메서드에서 이것은 허용된다. (`Array<(out) String>!` 플랫폼 타입을 통해)
+
+배열은 Java 플랫폼에서 박싱/언박싱의 오버헤드를 피하기 위해서 원시 데이터 타입으로 사용된다. Kotlin 은 그 구현 상세를 숨기기때문에 Java 코드와 연동을 위해서는 추가 구현이 필요하다. 이러한 경우들을 다루기 위해서 모든 원시 타입 배열에 특화된 클래스들이 있다. (`IntArray`, `DoubleArray`, `CharArray`, 등등) 이들은 `Array` 클래스와 관련이 없으며 성능을 위해 Java 원시 배열로 컴파일 된다.
+
+정수형 인덱스 배열을 받는 Java 메서드가 있다고 생각해보자.
+```java
+public class JavaArrayExample {
+
+    public void removeIndices(int[] indices) {
+        // code here...
+    }
+}
+```
