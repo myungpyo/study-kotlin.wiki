@@ -68,8 +68,8 @@ Summarize Kotlin official guide
  ([Official](http://kotlinlang.org/docs/reference/annotations.html))
   - [리플렉션](https://github.com/myungpyo/study-kotlin/wiki/Reflection-(ko))
  ([Official](http://kotlinlang.org/docs/reference/reflection.html))
-  - ~~[타입에 안전한 빌더](https://github.com/myungpyo/study-kotlin/wiki/Type-Safe-Builders-(ko))
- ([Official](http://kotlinlang.org/docs/reference/type-safe-builders.html))~~
+  - [타입에 안전한 빌더](https://github.com/myungpyo/study-kotlin/wiki/Type-Safe-Builders-(ko))
+ ([Official](http://kotlinlang.org/docs/reference/type-safe-builders.html))
   - [타입 별칭](https://github.com/myungpyo/study-kotlin/wiki/Type-Aliases-(ko))
  ([Official](http://kotlinlang.org/docs/reference/type-aliases.html))
 - Java Interop
