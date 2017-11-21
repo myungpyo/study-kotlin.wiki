@@ -75,3 +75,15 @@ val notNull: String = item // allowed, may fail at runtime
 - `Array<(out) T>!` 는 "`T` 형 혹은 `T` 의 서브타입 Java 배열이며 nullable 이거나 아닌 것을 의미한다.
 
 ### Nullability 어노테이션
+nullability 어노테이션을 갖는 Java 타입들은 플랫폼 타입으로 나타나지 않고, 실제 nullable 혹은 non-null Kotlin 타입으로 나타난다. 컴파일러는 아래를 포함하여 다양한 유형의 nullability 어노테이션을 지원한다.
+- JetBrains (`@Nullable` and `@NotNull` from the `org.jetbrains.annotations` package)
+- Android (`com.android.annotations` and `android.support.annotations`)
+- JSR-305 (`javax.annotation`, more details below)
+- FindBugs (`edu.umd.cs.findbugs.annotations`)
+- Eclipse (`org.eclipse.jdt.annotation`)
+- Lombok (`lombok.NonNull`).
+
+여러분은 Kotlin compiler 소스 코드에서 전체 리스트를 찾아 볼 수 있다.
+
+### JSR-305
+**JSR-305** 에 정의 된 **@Nonnull** 어노테이션은 Java 타입들의 nullability 를 나타내기 위해 지원된다.
