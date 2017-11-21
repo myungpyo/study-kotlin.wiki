@@ -155,3 +155,129 @@ annotation class HtmlTagMarker
 @HtmlTagMarker
 abstract class Tag(val name: String) { ... }
 ```
+우리는 `HTML` 이나 `Head` 클래스를 `@HtmlTagMarker` 로 어노테이팅 할 필요가 없는데 그 이유는 그것들의 수퍼 클래스가 이미 해당 어노테이션이 적용되어 있기 때문이다.
+```kotlin
+class HTML() : Tag("html") { ... }
+class Head() : Tag("head") { ... }
+```
+
+우리가 이 어노테이션을 추가한 뒤에 코틀린 컴파일러는 어떤 암시적인 리시버가 동일 DSL 의 일부인지를 알게되고 오로지 가장 근접한 리시버의 멤버만 호출하도록 하용한다.
+```kotlin
+html {
+    head {
+        head { } // error: a member of outer receiver
+    }
+    // ...
+}
+```
+아직 외부 리시버의 멤버를 호출할 수 있음을 알아두자. 하지만 그렇게 하기위해서 여러분은 그 리시버를 명시적으로 나타내야 한다.
+```kotlin
+html {
+    head {
+        this@html.head { } // possible
+    }
+    // ...
+}
+```
+
+### com.example.html 패키지 전체 정의
+이것은 패키지 `com.example.html` 이 어떻게 정의되는지 보여준다 (위 예제에서 사용된 엘리먼트만). 이것은 HTML 트리를 생성하며 확장 함수와 리시버를 이용한 람다를 많이 사용한다.
+
+`@DslMarker` 어노테이션은 Kotlin 1.1 이상부터 이용가능함을 기억하자.
+```kotlin
+package com.example.html
+
+interface Element {
+    fun render(builder: StringBuilder, indent: String)
+}
+
+class TextElement(val text: String) : Element {
+    override fun render(builder: StringBuilder, indent: String) {
+        builder.append("$indent$text\n")
+    }
+}
+
+@DslMarker
+annotation class HtmlTagMarker
+
+@HtmlTagMarker
+abstract class Tag(val name: String) : Element {
+    val children = arrayListOf<Element>()
+    val attributes = hashMapOf<String, String>()
+
+    protected fun <T : Element> initTag(tag: T, init: T.() -> Unit): T {
+        tag.init()
+        children.add(tag)
+        return tag
+    }
+
+    override fun render(builder: StringBuilder, indent: String) {
+        builder.append("$indent<$name${renderAttributes()}>\n")
+        for (c in children) {
+            c.render(builder, indent + "  ")
+        }
+        builder.append("$indent</$name>\n")
+    }
+
+    private fun renderAttributes(): String {
+        val builder = StringBuilder()
+        for ((attr, value) in attributes) {
+            builder.append(" $attr=\"$value\"")
+        }
+        return builder.toString()
+    }
+
+    override fun toString(): String {
+        val builder = StringBuilder()
+        render(builder, "")
+        return builder.toString()
+    }
+}
+
+abstract class TagWithText(name: String) : Tag(name) {
+    operator fun String.unaryPlus() {
+        children.add(TextElement(this))
+    }
+}
+
+class HTML : TagWithText("html") {
+    fun head(init: Head.() -> Unit) = initTag(Head(), init)
+
+    fun body(init: Body.() -> Unit) = initTag(Body(), init)
+}
+
+class Head : TagWithText("head") {
+    fun title(init: Title.() -> Unit) = initTag(Title(), init)
+}
+
+class Title : TagWithText("title")
+
+abstract class BodyTag(name: String) : TagWithText(name) {
+    fun b(init: B.() -> Unit) = initTag(B(), init)
+    fun p(init: P.() -> Unit) = initTag(P(), init)
+    fun h1(init: H1.() -> Unit) = initTag(H1(), init)
+    fun a(href: String, init: A.() -> Unit) {
+        val a = initTag(A(), init)
+        a.href = href
+    }
+}
+
+class Body : BodyTag("body")
+class B : BodyTag("b")
+class P : BodyTag("p")
+class H1 : BodyTag("h1")
+
+class A : BodyTag("a") {
+    var href: String
+        get() = attributes["href"]!!
+        set(value) {
+            attributes["href"] = value
+        }
+}
+
+fun html(init: HTML.() -> Unit): HTML {
+    val html = HTML()
+    html.init()
+    return html
+}
+```
