@@ -254,6 +254,7 @@ Java 의 박싱된 원시타입은 Kotlin 의 nullable 타입으로 매핑된다
 |Map.Entry<K, V> |Map.Entry<K, V>        |MutableMap.MutableEntry<K,V> |(Mutable)Map.(Mutable)Entry<K, V>!|
 
 Java 의 배열은 아래와 같이 매핑된다.
+
 |Java type  |Kotlin type                |
 |-----------|---------------------------|
 |int[]      |kotlin.IntArray!           |
@@ -288,3 +289,51 @@ public class JavaArrayExample {
     }
 }
 ```
+Kotlin 에서 원시 값의 배열을 전달하기 위해서 여러분은 다음과 같이 할 수 있다.
+```kotlin
+val javaObj = JavaArrayExample()
+val array = intArrayOf(0, 1, 2, 3)
+javaObj.removeIndices(array)  // passes int[] to method
+```
+JVM byte 코드로 컴파일 될 때, 컴파일러가 오버헤드가 발생하지 않도록 배열 접근을 최적화 한다.
+```kotlin
+val array = arrayOf(1, 2, 3, 4)
+array[x] = array[x] * 2 // no actual calls to get() and set() generated
+for (x in array) { // no iterator created
+    print(x)
+}
+```
+심지어 우리가 인덱스 기반으로 순회할 때에도, 어떠한 오버헤드도 발생시키지 않는다.
+```kotlin
+for (i in array.indices) { // no iterator created
+    array[i] += 2
+}
+```
+마지막으로 **in** 체크도 오버헤드를 발생시키지 않는다.
+```kotlin
+if (i in array.indices) { // same as (i >= 0 && i < array.size)
+    print(array[i])
+}
+```
+
+### Java Varargs
+Java 클래스들은 때떄로 인덱스 아규먼트를 위해 고정되지 않은 길이의 아규먼트를 받을 때가 있다. (varargs)
+```java
+public class JavaArrayExample {
+
+    public void removeIndicesVarArg(int... indices) {
+        // code here...
+    }
+}
+```
+
+그 경우에 여러분은 `IntArray` 에 펼침 연산자(speread operator) `*` 를 사용할 수 있다.
+```kotlin
+val javaObj = JavaArrayExample()
+val array = intArrayOf(0, 1, 2, 3)
+javaObj.removeIndicesVarArg(*array)
+```
+현재로까지는 varargs로 정의 된 메서드에 **null** 을 전달할 방법은 없다.
+
+### 연산자
+Java 는 연산자 문법을 사용하기 위해 메서드에 표시할 방법이 없기 때문에, Kotlin 은 
