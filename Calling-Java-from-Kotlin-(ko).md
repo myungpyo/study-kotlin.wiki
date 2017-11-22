@@ -336,4 +336,94 @@ javaObj.removeIndicesVarArg(*array)
 현재로까지는 varargs로 정의 된 메서드에 **null** 을 전달할 방법은 없다.
 
 ### 연산자
-Java 는 연산자 문법을 사용하기 위해 메서드에 표시할 방법이 없기 때문에, Kotlin 은 
+Java 는 연산자 문법을 사용하기 위해 메서드에 표시할 방법이 없기 때문에, Kotlin 은 연산자 오버로딩이나 다른 규칙 (`invoke()` 등) 에 의해 알맞은 이름과 메서드 시그니처로 Java 메서드를 사용하는 것을 허용한다. infix 호출 문법을 이용하여 Java 메서드를 호출하는 것은 허용되지 않는다.
+
+### Checked Exceptions
+Kotlin 에서 모든 예외들은 unchecked 이며 이는 컴파일러가 여러분에게 어떤 예외든 잡도록 강제하지 않음을 의미한다. 그러므로 여러분이 checked 예외를 정의 한 Java 메서드를 호출하더라도 Kotlin 은 여러분에게 무엇도 강제하지 않는다.
+```kotlin
+fun render(list: List<*>, to: Appendable) {
+    for (item in list) {
+        to.append(item.toString()) // Java would require us to catch IOException here
+    }
+}
+```
+
+### 오브젝트 메서드
+Java 타입이 Kotlin 에서 사용될 때, 타입 `java.lang.Object` 의 모든 참조는 `Any` 로 변환된다. `Any` 는 플랫폼 특화되지 않으며 `toString()`, `hashCode()` 그리고 `equals()` 만 멤버로 정의하고 있다. 그래서 `java.lang.Object` 의 다른 멤버들을 이용가능하도록 하기 위해 Kotlin 은 확장 함수를 이용한다.
+
+### wait() / notify()
+이펙티브 자바 ITEM 69 `wait()` 과 `notify()` 보다는 동시성 유틸리티 사용할 것을 추천. 그러므로 이 메서드들은 `Any` 타입 참조에서는 이용 가능하지 않다. 만약 여러분이 이것들의 사용이 꼭 필요하다면 여러분은 `java.lang.Object` 로 캐스팅 할 수 있다.
+```kotlin
+(foo as java.lang.Object).wait()
+```
+
+### getClass()
+오브젝트의 Java 클래스를 얻기 위해서 **class reference** 의 `java` 확장 속성을 사용하자.
+```kotlin
+val fooClass = foo::class.java
+```
+위 코드는 Kotlin 1.1 부터 지원되는 bound 클래스 참조를 사용한다. 여러분은 `javaClass` 확장 속성을 사용할 수 있다.
+```kotlin
+val fooClass = foo.javaClass
+```
+
+### clone()
+`clone()` 을 오버라이드 하기 위해서 여러분의 클래스는 `kotlin.Cloneable` 을 구현할 필요가 있다.
+```kotlin
+
+class Example : Cloneable {
+    override fun clone(): Any { ... }
+}
+```
+이펙티브 자바 Item 11 을 잊지 말자. : clone 을 오버라이드 하는 것은 신중하게 결정하자.
+
+### finalize()
+`finalize()` 를 오버라이드 하기 위해서 여러분이 해야할 일은 단지 **override** 키워드 없이 그것을 정의하는 것 뿐이다.
+```kotlin
+class C {
+    protected fun finalize() {
+        // finalization logic
+    }
+}
+```
+Java 의 규칙에 따라서, `finalize()` 는 **private** 이어서는 안된다.
+
+### Java 클래스 상속
+최대 하나의 Java 클래스 (및 여러분이 원하는 만큼의 Java 인터페이스)가 Kotlin 클래스의 수퍼 타입이 될 수 있다.
+
+### 정적 멤버 접근
+Java 클래스의 정적 멤버들은 이 클래스들을 위한 컴패니언 오브젝트를 갖는다. 우리는 그러한 컴패니언 오브젝트를 값으로 전달 할 수는 없지만 멤버에 명시적으로 접근할 수 있다.
+```kotlin
+if (Character.isLetter(a)) {
+    // ...
+}
+```
+
+### Java Reflection
+Java 리플렉션은 Kotlin 에서 동작하며 그 역도 물론 동작한다. 위에서 언급했던 것처럼, 여러분은 `instance::class.java`, `ClassName::class.java` 혹은 `instance.javaClass` 를 이용하여 `java.lang.Class` 를 이용한 java 리플렉션을 사용할 수 있다.
+
+Java Getter / Setter 메서드를 얻거나 Kotlin 속성의 backing field 를 얻는 것을 포함한 다른 지원들은 Java 필드 를 위해서는 `KProperty` Java 메서드를 위해서는 `KFunction` 을 이용하고 그 역일 경우에도 상호 이용 가능하다.
+
+### SAM Conversions
+Java 8 과 같이 Kotlin 은 SAM 변환을 지원한다. 이것은 Kotlin 함수 리터럴이 자동적으로 디폴트 메서드가 아닌 단일 메서드를 갖는 java 인터페이스 구현으로 변환될 수 있음을 의미한다. (Java 인터페이스 메서드의 파라미터 타입이 Kotlin 의 파라미터 타입과 일치하는 한)
+
+여러분은 SAM 인터페이스의 인스턴스를 만들기 위해 이것을 사용할 수 있다.
+```kotlin
+val runnable = Runnable { println("This runs in a runnable") }
+```
+메서드 호출에서는
+```kotlin
+val executor = ThreadPoolExecutor()
+// Java signature: void execute(Runnable command)
+executor.execute { println("This runs in a thread pool") }
+```
+만약 java 클래스가 함수형 인터페이스를 다수 가지고 있다면, 여러분은 Lambda 는 특정 SAM 타입으로 변환해주는 adapter 함수를 사용하여 여러분이 필요한 하나의 인터페이스를 선택할 수 있다.
+```kotlin
+executor.execute(Runnable { println("This runs in a thread pool") })
+```
+SAM 변환은 인터페이스에만 동작함을 기억하자. 추상클래스는 제 아무리 단일 추상 메서드를 가지고 있다해도 동작하지 않는다.
+
+또한, 이 기능은 java 상호 운용에서만 동작함을 기억하자. Kotlin 은 적절한 함수 타입을 가지고 있기 때문에 함수를 Kotlin 인터페이스 구현으로 자동 변환하는 것은 불필요하므로 지원되지 않는다.
+
+### Kotlin 에서 JNI 이용
+네이티브 (C, C++) 에서 구현된 함수를 정의하기 위해서 여러분은 그것을 `external` 지시자로 표시할 필요가 있다.
