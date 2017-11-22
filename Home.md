@@ -73,7 +73,7 @@ Summarize Kotlin official guide
   - [타입 별칭](https://github.com/myungpyo/study-kotlin/wiki/Type-Aliases-(ko))
  ([Official](http://kotlinlang.org/docs/reference/type-aliases.html))
 - Java Interop
-  - ~~[Kotlin 에서 Java 호출](https://github.com/myungpyo/study-kotlin/wiki/Calling-Java-from-Kotlin-(ko))
- ([Official](http://kotlinlang.org/docs/reference/java-interop.html))~~
+  - [Kotlin 에서 Java 호출](https://github.com/myungpyo/study-kotlin/wiki/Calling-Java-from-Kotlin-(ko))
+ ([Official](http://kotlinlang.org/docs/reference/java-interop.html))
   - ~~[Java 에서 Kotlin 호출](https://github.com/myungpyo/study-kotlin/wiki/Calling-Kotlin-from-Java-(ko))
  ([Official](http://kotlinlang.org/docs/reference/java-to-kotlin-interop.html))~~
