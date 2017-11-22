@@ -427,3 +427,7 @@ SAM 변환은 인터페이스에만 동작함을 기억하자. 추상클래스�
 
 ### Kotlin 에서 JNI 이용
 네이티브 (C, C++) 에서 구현된 함수를 정의하기 위해서 여러분은 그것을 `external` 지시자로 표시할 필요가 있다.
+```kotlin
+external fun foo(x: Int): Double
+```
+나머지 절차는 Java 에서와 정확히 동일하게 수행된다.
