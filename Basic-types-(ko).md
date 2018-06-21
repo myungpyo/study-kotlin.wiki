@@ -123,6 +123,11 @@ val x = (1 shl 2) and 0x000FF000
 |inv()|bitwise inversion|
 
 #### 부동 소수점 수 비교
+이번 섹션에서 다루는 부동 소수점 수 연산들은 다음과 같다.
+- Equality 확인 : `a == b` 그리고 `a != b`
+- 비교 연산자들 : `a < b`, `a > b`, `a <= b`, `a >= b`
+- 범위 생성 및 확인 : `a..b`, `x in a..b`, `x !in a..b`
+
 
 
 #### 문자들
