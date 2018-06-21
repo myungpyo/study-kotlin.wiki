@@ -1,8 +1,10 @@
 ## 기본 타입
 [관련 작성 예제 보기](https://github.com/myungpyo/study-kotlin/blob/master/src/com/smp/kotlin/jvm/BasicTypes.kt)
 
+Kotlin 에서는 모든 것이 오브젝트라고 볼 수 있는데, 이는 우리가 어떠한 변수의 함수들을 호출하거나 속성에 접근할 수 있다는 점에서 그렇다. 특정 타입은 특수한 내부 표현을 가질 수 있다. 예를 들어 Numbers, Characters 그리고 Booleans 들은 실행시간에 원시 값(primitive values) 으로 표현될 수 있다. 하지만 사용자에게 있어 그것들은 일반적인 오브젝트로 보인다. 이번 섹션에서 우리는 Nmbers, Characters, Booleans, Arrays, Strings 같은 Kotlin 에서 사용되는 기본 타입에 대해 다룰 것이다.
+
 ### Numbers
-Kotlin 에서 수는 Java 와 유사하지만 다른 점들이 있다. 예를 들어, 작은 타입에서 큰 타입으로의 자동 변환등이 일어나지 않으며, 상수도 특정 경우에 조금씩 그 동작이 다르다. 또한, Kotlin 에서 Character 는 수 타입이 아니다.
+Kotlin 에서 수는 Java 와 유사하게 대루어지지만 다른 점들도 있다. 예를 들어, 작은 타입에서 큰 타입으로의 자동 변환이 일어나지 않으며, 몇몇 상황에서 상수도 조금씩 그 동작이 다르다. Kotlin 은 수를 나타내기위해 다음과 같은 내장 타입을 제공한다.
 
 |Type   |Bit width|
 | :----: | :-----: |
@@ -13,8 +15,22 @@ Kotlin 에서 수는 Java 와 유사하지만 다른 점들이 있다. 예를 �
 |Short|16|
 |Byte|8|
 
-#### 상수 가독성 높이기 _ (underscore)
-상수를 보다 읽기 쉽게 만들기 위해 _ (underscore) 를 사용할 수 있으며, Long type은 L suffix, Float type 은 f 또는 F suffix 를 사용한다.
+Kotlin 에서 Character 는 Numbers 가 아님을 기억하자.
+
+#### 문자 상수
+정수 값들을 위해 다음과 같은 문자 상수들이 있다.
+- 십진수 : `123`
+ - Long 값은 `L`이 끝에 붙는다. : `123L`
+- 16진수 : `0x0F`
+- 2진수 : `0b00001011`
+**8진수는 지원되지 않는다.**
+Kotlin 은 또한 부동소수를 위한 관례적인 표현을 지원한다.
+- Double 이 기본 : `123.5`, `123.5e10`
+- Float 은 `f` 혹은 `F` 가 끝에 붙음. : `123.5f`
+
+
+#### 문자 상수에서 Underscore ( _ )
+상수를 보다 읽기 쉽게 만들기 위해 _ (underscore) 를 사용할 수 있다.
 ```kotlin
 val oneMillion = 1_000_000
 val creditCardNumber = 1234_5678_9012_3456L
@@ -25,6 +41,7 @@ val bytes = 0b11010010_01101001_10010100_10010010
 
 #### 표현식
 Java 플랫폼에서 수 타입은 nullable 한 수의 참조 혹은 제네릭과 연관되어 있지 않은 이상, 물리적으로 JVM primitive type (ex> int, long) 으로 저장된다. 앞선 경우에는 boxing(ex> Int, Long) 되어 저장된다.
+
 Boxing 된 수는 Identity 를 유지 하지 않음에 주의하자.
 ```kotlin
 val a: Int = 10000
@@ -44,7 +61,7 @@ print(boxedA == anotherBoxedA) // Prints 'true'
 ```
 
 #### 명시적 변환
-서로 다른 표현으로인해 범위가 작은 타입들은 상대적으로 큰 타입의 서브타입이 아니다. 아래 예는 컴파일 되진 않지만 의미를 명확히 해준다.
+서로 다른 표현으로인해 범위가 작은 타입들은 상대적으로 큰 타입의 서브타입이 아니다. 만약 그랬다면 우리는 다음과 같은 경우 문제가 발생했을 것이다.
 ```kotlin
 // Hypothetical code, does not actually compile:
 val a: Int? = 1 // A boxed Int (java.lang.Integer)
@@ -52,8 +69,9 @@ val b: Long? = a // implicit conversion yields a boxed Long (java.lang.Long)
 print(a == b) // Surprise! This prints "false" as Long's equals() check for other part to be Long as well
 ```
 
-결국 Identity 뿐만 아니라 Equality 도 잃게 된다.
-결과적으로, 작은 범위의 타입은 더 큰 범위의 타입으로의 암시적 변환이 일어나지 않는다. 다시 말해, 우리는 `Byte` 타입을 `Int` 타입의 변수에 명시적 변환 없이는 할당할 수 없다.
+결국 모든 곳에서 Equality 를 경고 없이 잃게 될 것이고, Identity 는 말할 필요도 없다.
+
+결과적으로, 작은 범위의 타입은 더 큰 범위의 타입으로의 암시적 변환이 일어나지 않는다. 이는 우리가 `Byte` 타입을 `Int` 타입의 변수에 명시적 변환 없이는 할당할 수 없다는 것을 의미한다.
 
 ```kotlin
 val b: Byte = 1 // OK, literals are checked statically
@@ -91,7 +109,8 @@ Kotlin 는 수 타입에 대해서 적절한 클래스의 멤버로 정의 된 �
 val x = (1 shl 2) and 0x000FF000
 ```
 
-아래는 모든 제공되는 비트 연산자 들이다 (Int 와 Long 타입에만 사용 가능하다):
+비트 연산자들에 대해서 특별한 문자들이 제공되진 않으며 infix 형태로 제공되는 함수들이 호출 될 수 있다.
+예를 들어,
 
 |Operator|Meaning|
 |:---:|:---|
@@ -102,6 +121,9 @@ val x = (1 shl 2) and 0x000FF000
 |or(bits)|bitwise or|
 |xor(bits)|bitwise xor|
 |inv()|bitwise inversion|
+
+#### 부동 소수점 수 비교
+
 
 #### 문자들
 Characters are represented by the type Char. They can not be treated directly as numbers
