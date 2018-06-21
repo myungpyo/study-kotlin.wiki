@@ -128,7 +128,12 @@ val x = (1 shl 2) and 0x000FF000
 - 비교 연산자들 : `a < b`, `a > b`, `a <= b`, `a >= b`
 - 범위 생성 및 확인 : `a..b`, `x in a..b`, `x !in a..b`
 
+피연산자 `a` 와 `b`가 정적으로 `Float` 이나 `Double` 혹은 그에 상응하는 nullable 한 타입으로 판명되면 (타입이 정의 되거나, 추론되거나, 스마트 캐스트의 결과로), 그 수나 이루는 범위에 대한 연산은 부동소수점 연산을 위한 IEEE 754 표준을 따른다.
 
+하지만 제너릭 사용을 지원하고 정렬을 제공하기 위해서, 피연산자가 정적으로 부동 소수로 정의되지 않을 경우(`Any`, `Comparable<...>` 연산은 표준에 부합하지 않는 `Float`과 `Double` 의 `equals` 와 `compareTo` 구현을 따른다. 이는 곧 다음과 같다.
+- `NoN` 은 그 자체와 같은 것으로 간주.
+- `NaN` 은 `POSITIVE_INFINITY` 를 포함한 그 어떤 것보다 크다.
+- `-0.0` 은 `0.0` 보다 작은 것으로 간주.
 
 #### 문자들
 Characters are represented by the type Char. They can not be treated directly as numbers
@@ -205,11 +210,20 @@ x[0] = x[1] + x[2]
 
 문자열들은 `String` 으로 표현되며 불변이다. 문자열들의 요소들은 문자(`Char`) 이며 Index 연산을 통해 접근할 수 있다: s[i]. 문자열은 for-loop 을 통해 순회할 수 있다.
 
-``` kotlin
+```kotlin
 for (c in str) {
     println(c)
 }
 ```
+
+여러분은 `+` 연산자를 통해 문자열들을 연결할 수 있다. 이것은 또한 표현식의 첫번째 요소가 문자열인 경우에 한해서 다른 타입의 값들을 문자열과 연결하는데도 동작한다.
+
+```kotlin
+val s = "abc" + 1
+println(s + "def")
+```
+대부분의 경우 string templates 나 raw strings 가 문자열 연결 보다는 선호된다는 것을 기억하자.
+
 
 #### 문자 상수
 
