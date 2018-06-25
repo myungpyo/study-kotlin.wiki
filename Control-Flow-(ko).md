@@ -21,7 +21,7 @@ if (a > b) {
 val max = if (a > b) a else b
 ```
 
-`if` 분기는 블록 { } 으로 표현될 수 있고, 블록 안에서 마지막 표현식이 블록의 값이다.
+`if` 분기문은 블록 { } 표현이 될 수 있으며 블록 안에서 마지막 표현식이 블록의 값이다.
 ```kotlin
 val max = if (a > b) {
     print("Choose a")
@@ -35,7 +35,7 @@ val max = if (a > b) {
 만약 여러분이 `if`를 statement 가 아니라 expression 으로 사용하면(예를 들어, 그 값을 반환하거나 어떤 변수에 할당하면), 그 expression 은 `else` 브랜치를 가져야 한다. (grammar for if 참고)
 
 ### When 문
-`When` 은 C 와 같은 언어들의 switch 연산을 대체하며 그 단순한 형식은 아래와 같다.
+`When` 은 C 와 같은 언어들의 switch 연산을 대체하며, 가장 단순한 형태는 아래와 같다.
 ```kotlin
 when (x) {
     1 -> print("x == 1")
@@ -46,11 +46,11 @@ when (x) {
 }
 ```
 
-`when` 은 그 파라미터를 가지고 있는 모든 브랜치에 순차적으로 조건이 맞을 때 까지 매칭한다. `when`은 expression 혹은 statement 모두로 이용될 수 있다. 만약 expression 으로 이용되면, 매칭된 브랜치의 값이 전체 expression 의 값이 된다. 만약 statement 로 사용되면, 각각의 브랜치의 값은 무시된다. (`if`와 같이 각각의 브랜치는 block {} 이 될 수 있고, 그 값은 block 의 가장 마지막 expression 이다.)
+`when` 은 전달된 아규먼트를 정의 된 모든 브랜치에 조건이 맞을 때 까지 순차적으로 비교(매칭)한다. `when`은 expression 혹은 statement 모두로 이용될 수 있다. 만약 expression 으로 이용되면, 매칭된 브랜치의 값이 전체 expression 의 값이 된다. 만약 statement 로 사용되면, 각각의 브랜치의 값은 무시된다. (`if`와 같이 각각의 브랜치는 block {} 이 될 수 있고, 그 값은 block 의 가장 마지막 expression 이다.)
 
-`else` 브랜치는 다른 모든 브랜치가 매칭되지 않을 경우 매칭 된다. 만약 `when`이 expression 으로 사용되면 컴파일러가 모든 가능한 브랜치가 정의된 것으로 판한하지 않는 이상 `else` 브랜치는 필수이다.
+`else` 브랜치는 다른 모든 브랜치가 매칭되지 않을 경우 평가된다. 만약 `when`이 expression 으로 사용되면 컴파일러가 모든 가능한 브랜치가 정의된 것으로 판단하지 않는 이상 `else` 브랜치는 필수이다. (예들들자면 enum 클래스 엔트리들이나 Sealed 클래스 서브타입들에서와 같이)
 
-만약 많은 케이스들이 동일한 방식으로 처리되어야 한다면, 브랜치 조건들은 , (comma) 로 구분될 수 있다.
+만약 많은 케이스들이 동일한 방식으로 처리되어야 한다면, 해당 브랜치 조건들은 컴마(,) 로 묶여 질 수 있다.
 ```kotlin
 when (x) {
     0, 1 -> print("x == 0 or x == 1")
@@ -76,7 +76,7 @@ when (x) {
 }
 ```
 
-또다른 방식은 어떤 값이 특정 타입인지 아닌지를 판단하는 것이다. `smart casts` 로 인해 어떠한 추가적인 체크없이 타입의 메서드나 속성에 접근할 수 있음을 확인하자.
+또 다른 가능성은 어떤 값이 특정 타입인지 아닌지를 판단하는 것이다. `smart casts` 로 인해 여러분은 어떠한 추가적인 타입 체크 없이 타입의 메서드나 속성에 접근할 수 있음을 알아두자.
 ```kotlin
 fun hasPrefix(x: Any) = when(x) {
     is String -> x.startsWith("prefix")
@@ -84,7 +84,7 @@ fun hasPrefix(x: Any) = when(x) {
 }
 ```
 
-`when` 은 그리고 `if-else if` 체인의 대체재로 사용될 수 있다. 만약 파라미터가 제공되지 않으면 브랜치 조건들은 단순히 boolean 표현들이며 그 조건이 true 일 경우 해당 브랜치가 실행된다.
+`when` 은 그리고 `if-else if` 체인의 대체재로 사용될 수 있다. 만약 아규먼트가 제공되지 않으면 브랜치 조건들은 단순히 boolean 표현식들이며, 그 조건이 true 일 경우 해당 브랜치가 실행된다.
 ```kotlin
 when {
     x.isOdd() -> print("x is odd")
@@ -95,11 +95,11 @@ when {
 (grammar for when 참고)
 
 ### For Loops
-`for` 루프는 interator 를 제공하는 것이면 무엇이든 순회한다. 문법은 아래와 같다:
+`for` 루프는 iterator 를 제공하는 것이면 무엇이든 순회한다. 이것은 C# 같은 언어의 `foreach` 반복문과 같다. 그 문법은 아래와 같다:
 ```kotlin
 for (item in collection) print(item)
 ```
-For 의 바디는 block { } 이 될 수 있다.
+For문 의 바디는 block { } 이 될 수 있다.
 ```kotlin
 for (item: Int in ints) {
     // ...
@@ -112,6 +112,16 @@ for (item: Int in ints) {
   - 멤버 혹은 확장 함수로 Boolean 을 반환하는 `hasNext()` 를 갖는 것.
 이 세가지 함수들은 `operator` 로 표기되어야 한다.
 
+수의 범위를 순회하고 싶을 경우 range expression 을 사용하자.
+```kotlin
+for (i in 1..3) {
+    println(i)
+}
+for (i in 6 downTo 0 step 2) {
+    println(i)
+}
+```
+
 배열을 순회하는 `for` 루프는 `iterator` 오브젝트를 생성하지 않는 Index 기반의 반복문으로 컴파일 된다.
 만약 여러분이 배열이나 리스트의 index 기반 순회를 하고 싶으면 아래와 같이 하면 된다:
 ```kotlin
@@ -119,9 +129,8 @@ for (i in array.indices) {
     print(array[i])
 }
 ```
-이러한 "iteration through a range"의 경우 부가적인 오브젝트 생성이 없는 최적화된 구현으로 컴파일 됨을 알아두자.
 
-위와 같은 Index 순회 대신 `withIndex`를 통해 항목도 함께 순회할 수 있다.
+대안으로, `withIndex` 라이브러리 함수를 사용할 수 있다.
 ```kotlin
 for ((index, value) in array.withIndex()) {
     println("the element at $index is $value")
