@@ -13,7 +13,7 @@ class Invoice {
 class Empty
 ```
 ### 생성자
-Kotlin 에서 클래스는 **주 생성자**와 하나 이상의 **보조 생성자**를 갖는다. 주 생성자는 클래스 헤더의 일부이며 타입 파라미터들이(Optional) 있다면 그 다음에 위치한다.
+Kotlin 에서 클래스는 **주 생성자**와 하나 이상의 **보조 생성자**를 갖는다. 주 생성자는 클래스 헤더의 일부이며 클래스 명 다음, 타입 파라미터들이(Optional) 있다면 그 다음에 위치한다.
 ```kotlin
 class Person constructor(firstName: String) {
 }
@@ -25,14 +25,25 @@ class Person(firstName: String) {
 }
 ```
 
-주 생성자는 어떠한 코드도 가질 수 없다. 초기화 코드는 `init`이라고 미리 정의된 **initializer block** 에 위치할 수 있다.
+주 생성자는 어떠한 코드도 가질 수 없다. 초기화 코드는 `init` 으로 시작하는 미리 정의된 **initializer block** 에 위치할 수 있다.
+
+인스턴스 초기화동안, 초기화 블록은 클래스 바디에서 그것들이 정의 된 순서에따라 실행되며 속성 초기화와 사이에 정의 될 수도 있다.
 ```kotlin
-class Customer(name: String) {
+class InitOrderDemo(name: String) {
+    val firstProperty = "First property: $name".also(::println)
+
     init {
-        logger.info("Customer initialized with value ${name}")
+        println("First initializer block that prints ${name}")
+    }
+
+    val secondProperty = "Second property: ${name.length}".also(::println)
+
+    init {
+        println("Second initializer block that prints ${name.length}")
     }
 }
 ```
+
 주 생성자의 파라미터들은 초기화 블록에서 사용될 수 있으며, 클래스 바디에 정의된 프로퍼티 초기화에도 사용될 수 있다.
 ```kotlin
 class Customer(name: String) {
@@ -45,7 +56,7 @@ class Person(val firstName: String, val lastName: String, var age: Int) {
     // ...
 }
 ```
-일반적인 속성들과 같이, 주 생성자에 정의된 속성들도 변경 가능하거나(var) 혹은 변경 불가능한(val) 타입으로 정의될 수 있다.
+일반적인 속성들과 같이, 주 생성자에 정의된 속성들도 가변(var) 혹은 불변(val) 타입으로 정의될 수 있다.
 
 만약 주 생성자가 어노테이션이나 접근 제어 지시자를 갖는다면, `constructor` 키워드가 필요하며, 앞서 언급한 Modifier 들은 이 키워드 앞에 위치해야 한다.
 ```kotlin
@@ -71,6 +82,19 @@ class Person(val name: String) {
     }
 }
 ```
+초기화 블록의 코드는 효율적으로 주 생성자의 일부가 된다는 것을 기억하자. 주 생성자로의 델리게이션은 부 생성자의 첫 statement 로 실행된다. 그러므로 모든 초기화 블록들의 코드는 부 생성자 바디 전에 실행된다. 혹은 심지어 주 생성자가 없는 클래스라 하더라도, 이 델리게이션은 암시적으로 발생하기 때문에 초기화 블록은 원래대로 실행된다.
+```kotlin
+class Constructors {
+    init {
+        println("Init block")
+    }
+
+    constructor(i: Int) {
+        println("Constructor")
+    }
+}
+```
+
 만약 추상클래스가 아닌 클래스가 어떠한 생성자도 정의하지 않으면(주/부 생성자), 그 클래스는 아규먼트가 없이 생성된 주 생성자를 가질 것이며 클래스 가시성은 public 이다. 만약 여러분의 클래스가 public 생서자를 갖는것을 원하지 않을 경우, 여러분은 그에 맞는 visibility 키워드와 함께 비어있는 생성자를 정의해야 한다.
 ```kotlin
 class DontCreateMe private constructor () {
