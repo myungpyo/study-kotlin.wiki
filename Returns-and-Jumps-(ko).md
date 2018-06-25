@@ -4,7 +4,7 @@
 Kotlin은 세가지의 구조적인 점프 표현들을 가지고 있다.
 - `return`. 기본적으로 가장 근접하여 감싸진 함수나 익명 함수에서 반환한다.
 - `break`. 가장 근접하여 감싸진 루프를 종료한다.
-- 'continue`. 가장 근접하여 감싸진 루프의 다음 스텝을 진행한다.
+- `continue`. 가장 근접하여 감싸진 루프의 다음 스텝을 진행한다.
 
 이 모든 표현식들은 큰 표현식들의 일부로 사용될 수 있다.
 ```kotlin
@@ -13,7 +13,7 @@ val s = person.name ?: return
 이러한 표현식들의 타입은 `Nothing` 타입이다.
 
 ### Break 와 Continue 레이블
-Kotlin 상의 어떠한 expression 에든 레이블을 붙일 수 있다. 레이블들은 `@`가 뒤따르는 형태로 정의된다. 예를들어: `abc@`, `fooBar@` 는 유효한 레이블이다 (grammar 확인). expression 에 레이블을 주기 위해서는 expression 앞에 붙이기만 하면 된다.
+Kotlin 상의 expression은 그 어느것이든 레이블을 붙일 수 있다. 레이블들은 `@`이 뒤따르는 형태로 정의된다. 예를들어: `abc@`, `fooBar@` 는 유효한 레이블이다 (grammar 확인). expression 에 레이블을 주기 위해서는 expression 앞에 붙이기만 하면 된다.
 ```kotlin
 loop@ for (i in 1..100) {
     // ...
@@ -30,7 +30,7 @@ loop@ for (i in 1..100) {
 레이블이 붙은 `break`는 해당 레이블이 붙은 루프 바로 다음 실행 지점으로 이동한다. `continue` 는 루프의 다음 항목을 수행한다.
 
 ### Return at Label
-Kotlin 에서 함수형 상수, 로컬 함수들 그리고 오브젝트 표현, 함수들 모두는 중첩될 수 있다. Qualified `returns` 는 바깥쪽 함수로부터 반환하도록 할 수 있다. 주요한 사용례로는 람다 표현식으로부터 반환하는 것이다. 우리가 아래와 같이 코드를 작성하면:
+Kotlin의 함수형 상수, 로컬 함수들 그리고 오브젝트 표현에서 함수는 중첩될 수 있다. Qualified `returns` 는 바깥쪽 함수로부터 반환하도록 할 수 있다. 주요한 사용 예는 다음과 같이 람다 표현식으로부터 반환하는 것이다. 만약 우리가 아래와 같은 코드를 작성하면:
 ```kotlin
 fun foo() {
     ints.forEach {
@@ -65,6 +65,18 @@ fun foo() {
         if (value == 0) return  // local return to the caller of the anonymous fun, i.e. the forEach loop
         print(value)
     })
+}
+```
+위의 3가지 예제에서 로컬 반환의 사용은 일반적인 반목문에서 `continue` 의 사용과 같다. `break` 와 직접적으로 동일한 것은 없지만 다른 중첩된 람다와 그로부터 non-locally returning 을 통해 묘사될 수 있다.
+```kotlin
+fun foo() {
+    run loop@{
+        listOf(1, 2, 3, 4, 5).forEach {
+            if (it == 3) return@loop // non-local return from the lambda passed to run
+            print(it)
+        }
+    }
+    print(" done with nested loop")
 }
 ```
 
