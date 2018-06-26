@@ -2,7 +2,7 @@
 [관련 작성 예제 보기](https://github.com/myungpyo/study-kotlin/blob/master/src/com/smp/kotlin/jvm/PropertiesAndFields.kt)
 
 ### 속성의 정의
-Kotlin 의 클래스들은 속성을 가질 수 있다. 이러한 속성들은 `var` 키워드들 이용하여 변경 가능하게 정의 되거나, `val` 키워드를 사용하여 읽기 전용으로 정의 될 수 있다.
+Kotlin 의 클래스들은 속성을 가질 수 있다. 이러한 속성들은 `var` 키워드들 이용하여 가변으로 정의되거나, `val` 키워드를 사용하여 불변(읽기 전용)으로 정의 될 수 있다.
 ```kotlin
 class Address {
     var name: String = ...
@@ -13,7 +13,7 @@ class Address {
 }
 ```
 
-속성을 사용하기 위해서는, Java 의 필드가 그러하듯이 단순히 그 이름으로 접근하면 된다.
+속성을 사용하기 위해서는, 마치 Java 의 필드처럼 단순히 그 이름으로 접근하면 된다.
 ```kotlin
 fun copyAddress(address: Address): Address {
     val result = Address() // there's no 'new' keyword in Kotlin
@@ -30,7 +30,7 @@ var <propertyName>[: <PropertyType>] [= <property_initializer>]
     [<getter>]
     [<setter>]
 ```
-Initializer 와 Getter, Setter 는 필수는 아니며, ProperType 또한 Initializer 혹은 Getter 의 반환 타입으로 추론될 수 있다면 생략할 수 있다.
+Initializer 와 Getter, Setter 는 필수는 아니며, ProperType 또한 Initializer 혹은 아래 예제에 보인 것과 같이 Getter 의 반환 타입으로 추론될 수 있다면 생략할 수 있다.
 
 예제:
 ```kotlin
@@ -43,7 +43,7 @@ var initialized = 1 // has type Int, default getter and setter
 val simple: Int? // has type Int, default getter, must be initialized in constructor
 val inferredType = 1 // has type Int and a default getter
 ```
-우리는 일반적인 함수와 아주 유사한 사용자정의 접근자를 속성 정의 속에 바로 정의할 수 있다.
+우리는 일반적인 함수와 아주 유사한 사용자 정의 접근자를 속성 정의 속에 바로 정의할 수 있다.
 아래는 사용자정의 Getter 의 예이다.
 ```kotlin
 val isEmpty: Boolean
@@ -62,7 +62,7 @@ Kotlin 1.1 부터 Getter 를 통해 속성의 타입이 추론될 수 있다면 
 ```kotlin
 val isEmpty get() = this.size == 0  // has type Boolean
 ```
-만약 이런 접근자에 가시성(Visibility) 을 부여하거나 어노테이트를 붙이려하지만 기본 구현을 변경할 필요는 없는 경우, 여러분은 바디 없이 접근자 자체만 쓸 수 있다. 아래처럼.
+만약 이런 접근자에 가시성(Visibility) 을 부여하거나 어노테이션를 붙이려하지만 기본 구현을 변경할 필요는 없는 경우, 여러분은 바디 없이 접근자 자체만 쓸 수 있다. 아래처럼.
 ```kotlin
 var setterVisibility: String = "abc"
     private set // the setter is private and has the default implementation
@@ -116,10 +116,10 @@ const val SUBSYSTEM_DEPRECATED: String = "This subsystem is deprecated"
 @Deprecated(SUBSYSTEM_DEPRECATED) fun foo() { ... }
 ```
 
-### 지연 초기화 속성
+### 지연 초기화 속성들과 변수들
 일반적으로 Null 이 아닌 타입을 갖는 속성들은 생성자에서 초기화 되어야 한다. 하지만, 이런 제약은 꽤나 자주 불편함을 안겨준다. 예를 들어, 속성들은 의존성 주입을 통해 초기화 되거나, 유닛 테스트의 setup 메서드에서 초기화 될 수 있다. 이런 경우, 여러분은 생성자에게 Null 이 아닌 Initializer 를 제공할 수 없지만, 여전히 클래스 바디에서 속성에 접근할 때 null 체크를 피하고 싶을 수 있다.
 
-이런 경우를 위해서 여러분은 속성에 `lateinit` 지시자로 붙일 수 있다.
+이런 경우를 위해서 여러분은 속성에 `lateinit` 지시자를 붙일 수 있다.
 ```kotlin
 public class MyTest {
     lateinit var subject: TestSubject
@@ -133,9 +133,18 @@ public class MyTest {
     }
 }
 ```
-이 지시자(lateinit) 는 클래스 바디의 `var` 속성에만 사용할 수 있고 (주 생성자에선 안됨), 속성이 사용자 정의 Getter 또는 Setter 가 없을 경우에만 사용할 수 있다. 속성의 타입은 Null 이 아니어야 하며 primitive 타입이 아니어야 한다.
+이 지시자(lateinit) 는 클래스 바디의 `var` 속성에만 사용할 수 있고 (주 생성자에선 안됨), 속성이 사용자 정의 Getter 또는 Setter 가 없을 경우에만 사용할 수 있다. Kotlin 1.2 부터 속성의 타입은 Null 이 아니어야 하며 primitive 타입이 아니어야 한다.
 
 `lateinit` 속성이 초기화 되기 전에 접근하면 속성이 초기화 되기 전에 접근했음을 분명히 알리는 예외를 던진다.
+
+### lateinit 변수가 초기화 되었는지 확인하기 (1.2 버전 부터)
+`lateinit var` 가 초기화 되었는지 확인하기 위해서 속성의 `.isInitialized`를 통해 확인 가능하다.
+```kotlin
+if (foo::bar.isInitialized) {
+    println(foo.bar)
+}
+```
+이 체크는 구문 상 접근 가능한 속성에 대해서만 이용 가능하다. 예를들어 동일 타입에 정의되었거나, 외부 타입 중 하나거나, 동일 파일의 최상위 레벨인 경우이다.
 
 ### Overriding Property
 (Overriding properties 참고)
