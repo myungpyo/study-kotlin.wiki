@@ -42,6 +42,28 @@ class Child : MyInterface {
 }
 ```
 
+### 인터페이스 상속
+인터페이스는 다른 인터페이스들로부터 파생될 수 있기 때문에 그 멤버들의 구현을 제공하거나 새로운 함수들이나 속성들을 정의할 수 있다. 자연적으로, 그러한 인터페이스들을 구현하는 클래스들은 누락된 구현만을 정의하는 것이 요구되어진다.
+```kotlin
+interface Named {
+    val name: String
+}
+
+interface Person : Named {
+    val firstName: String
+    val lastName: String
+    
+    override val name: String get() = "$firstName $lastName"
+}
+
+data class Employee(
+    // implementing 'name' is not required
+    override val firstName: String,
+    override val lastName: String,
+    val position: Position
+) : Person
+```
+
 ### 오버라이드 충돌 해결
 우리가 많은 수의 슈퍼 타입을 정의해서 사용할 경우 동일한 메서드에 대해서 여러 구현을 갖게 될 경우가 있다. 예를 들면
 ```kotlin
