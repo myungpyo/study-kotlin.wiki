@@ -94,7 +94,7 @@ val Foo.bar = 1 // error: initializers are not allowed for extension properties
 ```
 
 ### Companion Object Extensions
-만약 어떤 클래스가 companion object 정의를 가지면, 여러분은 그 companion object 에도 익스텐션 함수와 익스텐션 속성을 정의할 수 있다.
+만약 어떤 클래스가 companion object 정의를 가지면, 여러분은 그 companion object 에도 익스텐션 함수들과 익스텐션 속성들을 정의할 수 있다.
 ```kotlin
 class MyClass {
     companion object { }  // will be called "Companion"
