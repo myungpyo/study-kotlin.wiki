@@ -196,6 +196,13 @@ C1().caller(D())  // prints "D.foo in C1" - dispatch receiver is resolved virtua
 C().caller(D1())  // prints "D.foo in C" - extension receiver is resolved statically
 ```
 
+### 가시성
+확장함수(Extension)들은 다른 동일한 범위에 정의된 함수들과 같이 동일한 가시성을 갖는다.
+예를들어,
+- 파일의 최상위에 정의된 확장함수는 동일 파일의 다른 `private` 최상위 정의로 접근이 가능하다.
+- 만약 확장함수가 원래 리시버 타입의 밖에 정의되면, 그러한 확장함수는 리시버의 `private` 멤버에 접근할 수 없다.
+
+
 ### Motivation
 Java 에서 우리는 `FileUtils`, `StringUtils` 와 같은 "*Utils" 같은 형식의 이름을 갖는 클래스들에 익숙하다. `java.util.Collections` 도 이것과 유사한 케이스라고 볼 수 있다. 그리고 이러한 유틸리티성 클래스들을 사용할 떄 불편한 점은 아래와 같이 코딩하게 된다는 것이다.
 ```java
@@ -209,4 +216,4 @@ swap(list, binarySearch(list, max(otherList)), max(list))
 ```java
 list.swap(list.binarySearch(otherList.max()), list.max())
 ```
-하지만 이렇게 하기 위해서 `List` 클래스를 상속하여 모든 가능한 메서드들을 구현하고 싶진 않을 것이다. 이부분이 바로 익스텐션이 빛을 발하는 부분이다.
+하지만 이렇게 하기 위해서 `List` 클래스를 상속하여 모든 필요한 메서드들을 구현하고 싶진 않을 것이다. 이부분이 바로 익스텐션이 빛을 발하는 부분이다.
