@@ -1,7 +1,7 @@
 ## Data class
 [관련 작성 예제 보기](https://github.com/myungpyo/study-kotlin/blob/master/src/com/smp/kotlin/jvm/DataClasses.kt)
 
-우리는 단지 데이터 보관 용도로 클래스를 작성하곤 한다. 이런 타입의 클래스에서 데이터를 다루기 위한 표준적인 기능들은 기계적으로 추론될 수 있다. Kotlin 에서는 이런 클래스를 **data class** 라고 부르며 `data` 라고 표기한다.
+우리는 주된 목적이 데이터를 보관하는 용도인 클래스들은 자주 생성하곤 한다. 이런 타입의 클래스에서 데이터를 다루기 위한 표준적인 기능들은 기계적으로 추론될 수 있다. Kotlin 에서는 이런 클래스를 **data class** 라고 부르며 `data` 라고 표기한다.
 ```kotlin
 data class User(val name: String, val age: Int)
 ```
@@ -10,7 +10,7 @@ data class User(val name: String, val age: Int)
 - `equals()` / `hashCode()` 쌍
 - `toString()` 을 `"User(name=John, age=42)" 와 같은 형식으로 정의
 - 정의된 순서에 따른 `componentN()` 함수 정의 (관련 챕터 참고)
-- copy() 함수 (아래 설명 참고)
+- `copy()` 함수 (아래 설명 참고)
 
 만약 클래스 바디에 이것들 중 하나라도 명시적으로 정의하거나 상위 클래스로부터 오버라이드 한 것이 있다면, 해당 멤버에 대해서는 자동 생성하지 않는다.
 
